@@ -1,2 +1,8 @@
-/build/
+.qtcreator/
+*.user
+*.user.*
+CMakeLists.txt.user*
+*.pro.user*
+*.autosave
 build/
+build-*/
