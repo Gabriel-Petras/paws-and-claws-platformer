@@ -1,0 +1,4 @@
+<RCC>
+    <qresource prefix="/Resources"/>
+    <qresource prefix="/"/>
+</RCC>

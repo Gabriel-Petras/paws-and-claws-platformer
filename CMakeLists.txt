@@ -25,16 +25,17 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(box2d)
 
 set(PROJECT_SOURCES
-        main.cpp
-        mainwindow.cpp
-        mainwindow.h
-        mainwindow.ui
+        src/main.cpp
+        src/mainwindow.cpp
+        src/mainwindow.h
+        src/mainwindow.ui
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     qt_add_executable(paws-and-claws-platformer
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
+        res/assets.qrc
     )
 # Define target properties for Android with Qt 6 as:
 #    set_property(TARGET paws-and-claws-platformer APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR
