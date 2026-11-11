@@ -1,4 +1,5 @@
 <RCC>
     <qresource prefix="/Resources"/>
     <qresource prefix="/"/>
+    <qresource prefix="/../Resources"/>
 </RCC>

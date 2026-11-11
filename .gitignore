@@ -6,3 +6,4 @@ CMakeLists.txt.user*
 *.autosave
 build/
 build-*/
+.idea/
