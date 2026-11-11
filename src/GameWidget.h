@@ -7,6 +7,8 @@
 #include <QPixmap>
 #include <QSet>
 #include <QTimer>
+#include <QGraphicsPixmapItem>
+#include <QLabel>
 #include "Game.h"
 
 
@@ -25,6 +27,7 @@ protected:
 private:
     QTimer timer;
     QGraphicsScene *scene = nullptr;
+    QSet<int> pressedKeys;
     double accumulator;
     int frames;
     double targetFps;
