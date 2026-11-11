@@ -9,7 +9,7 @@
 #include <QTimer>
 #include <QGraphicsPixmapItem>
 #include <QLabel>
-#include "Game.h"
+#include "../../core/include/Game.h"
 
 
 class GameWidget : public QGraphicsView {

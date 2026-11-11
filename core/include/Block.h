@@ -1,7 +1,7 @@
 #ifndef BLOCK_H
 #define BLOCK_H
 
-#include "Element.h"
+#include "../../src/Element.h"
 
 class Block : public Element {
 

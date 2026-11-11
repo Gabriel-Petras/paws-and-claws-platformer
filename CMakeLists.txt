@@ -25,36 +25,36 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(box2d)
 
 set(PROJECT_SOURCES
-        src/main.cpp
-        src/mainwindow.cpp
-        src/mainwindow.h
-        src/mainwindow.ui
+		ui/src/main.cpp
+		ui/src/mainwindow.cpp
+		ui/include/mainwindow.h
+		ui/src/mainwindow.ui
 		# Widgets for displaying game state and menus
-		src/GameWidget.h
-		src/GameWidget.cpp
-		src/AssetLibrary.h
-		src/AssetLibrary.cpp
+		ui/include/GameWidget.h
+		ui/src/GameWidget.cpp
+		ui/include/AssetLibrary.h
+		ui/src/AssetLibrary.cpp
 
 		# Game logic independent of ui framework
 
 		## Game elements
-		src/Element.h
-		src/Element.cpp
-		src/Hazard.h
-		src/Hazard.cpp
-		src/Player.h
-		src/Player.cpp
-		src/Block.h
-		src/Block.cpp
+		core/include/Element.h
+		core/src/Element.cpp
+		core/include/Hazard.h
+		core/src/Hazard.cpp
+		core/include/Player.h
+		core/src/Player.cpp
+		core/include/Block.h
+		core/src/Block.cpp
 
-		src/eElementType.h
-		src/eAsset.h
+		core/include/eElementType.h
+		core/include/eAsset.h
 
 		## Game world
-		src/Game.h
-		src/Game.cpp
-		src/Level.h
-		src/Level.cpp
+		core/include/Game.h
+		core/src/Game.cpp
+		core/include/Level.h
+		core/src/Level.cpp
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)

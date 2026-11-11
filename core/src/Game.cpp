@@ -1,6 +1,6 @@
 #include <box2d/b2_world.h>
 
-#include "Game.h"
+#include "../include/Game.h"
 
 Game::Game(){
 

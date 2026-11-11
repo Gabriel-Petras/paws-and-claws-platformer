@@ -8,8 +8,8 @@
 #include <QPainter>
 #include <QBrush>
 
-#include "GameWidget.h"
-#include "Game.h"
+#include "../include/GameWidget.h"
+#include "../../core/include/Game.h"
 
 GameWidget::GameWidget(QWidget* parent) : QGraphicsView(parent){
     game = Game();
