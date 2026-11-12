@@ -47,6 +47,8 @@ set(PROJECT_SOURCES
 		core/src/Player.cpp
 		core/include/Block.h
 		core/src/Block.cpp
+		core/include/Ground.h
+		core/src/Ground.cpp
 
 		core/include/eElementType.h
 		core/include/eAsset.h
@@ -56,6 +58,8 @@ set(PROJECT_SOURCES
 		core/src/Game.cpp
 		core/include/Level.h
 		core/src/Level.cpp
+		ui/include/ElementWidget.h
+		ui/src/ElementWidget.cpp
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)

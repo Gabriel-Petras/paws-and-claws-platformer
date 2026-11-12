@@ -7,6 +7,8 @@
 #include <QSet>
 #include <QTimer>
 #include <QLabel>
+
+#include "ElementWidget.h"
 #include "../../core/include/Game.h"
 
 
@@ -31,8 +33,10 @@ private:
     int frames;
     double targetFps;
     double targetFrameTime;
-    Game game;
+    Game *game;
     QGraphicsRectItem *rect;
+
+    QList<ElementWidget*> elementWidgets;
 
     void tick();
 

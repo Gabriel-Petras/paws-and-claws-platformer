@@ -3,22 +3,42 @@
 #include <vector>
 #include "Game.h"
 
+#include "Block.h"
+#include "Ground.h"
+
 Game::Game(){
+    float worldWidth = 4, worldHeight = 3;
+    float wallSize = 0.1;
     auto gravity = b2Vec2(0,-10);
     world = new b2World(gravity);
+    world->SetAllowSleeping(false);
 
     level = nullptr;
 
-    players = new std::vector<Player>();
-    elements = new std::vector<Element>();
+    players = std::vector<Player*>();
+    elements = std::vector<Element*>();
+
+    elements.push_back(new Ground(world, (float)worldWidth/2,  (float)0,               (float)worldWidth,  (float)wallSize));
+    elements.push_back(new Ground(world, (float)worldWidth/2,  (float)worldHeight,     (float)worldWidth,  (float)wallSize));
+    elements.push_back(new Ground(world, (float)0,             (float)worldHeight/2,   (float)wallSize,    (float)worldHeight));
+    elements.push_back(new Ground(world, (float)worldWidth,    (float)worldHeight/2,   (float)wallSize,    (float)worldHeight));
+
+    elements.push_back(new Block(world, (float)worldWidth/2,    (float)worldHeight/2,   (float)wallSize,    (float)wallSize));
+    elements.push_back(new Block(world, (float)worldWidth/2,    (float)worldHeight/2,   (float)wallSize,    (float)wallSize));
+    elements.push_back(new Block(world, (float)worldWidth/2,    (float)worldHeight/2,   (float)wallSize,    (float)wallSize));
 }
 
 Game::~Game(){
+    for (const auto & player : players) {
+        delete player;
+    }
+    for (const auto & element : elements) {
+        delete element;
+    }
+
     delete world;
-    delete elements;
-    delete players;
 }
 
 void Game::update(){
-    // world->Step(deltaTime,10,10);
+    world->Step(1.0/60.0, 10, 10);
 }

@@ -6,7 +6,7 @@
 #include "Game.h"
 
 GameWidget::GameWidget(QWidget* parent) : QGraphicsView(parent){
-    game = Game();
+    game = new Game();
 
     pressedKeys = QSet<int>();
     accumulator = 0.0;
@@ -22,6 +22,11 @@ GameWidget::GameWidget(QWidget* parent) : QGraphicsView(parent){
     rect->setPen(QPen(Qt::black));
     scene->addItem(rect);
 
+    for (const auto element : game->elements) {
+        auto e = new ElementWidget(element);
+        elementWidgets.append(e);
+        scene->addItem(e);
+    }
 
     timer.setTimerType(Qt::TimerType::PreciseTimer);
     connect(&timer, &QTimer::timeout, this, &GameWidget::tick);
@@ -79,8 +84,11 @@ void GameWidget::tick(){
     // update
     accumulator += targetFrameTime;
     frames++;
-    game.update();
+    game->update();
+    float x = game->elements.back()->getX();
 
     //draw
-    // item->setPos(x,y);
+    for(auto e : elementWidgets) {
+        e->sync();
+    }
 }
