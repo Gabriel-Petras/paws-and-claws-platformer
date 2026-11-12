@@ -27,6 +27,11 @@ GameWidget::GameWidget(QWidget* parent) : QGraphicsView(parent){
         elementWidgets.append(e);
         scene->addItem(e);
     }
+    for (const auto player : game->players) {
+        auto e = new ElementWidget(player);
+        playerWidgets.append(e);
+        scene->addItem(e);
+    }
 
     timer.setTimerType(Qt::TimerType::PreciseTimer);
     connect(&timer, &QTimer::timeout, this, &GameWidget::tick);
@@ -62,18 +67,19 @@ void GameWidget::focusOutEvent(QFocusEvent *e) {
 void GameWidget::tick(){
     //input
     for(const auto& key : pressedKeys){
+        float speed = 0.3;
         if(key==Qt::Key_W){
-            rect->moveBy(0,-2);
+            game->players[0]->setVelocity(0,speed);
         }
         if(key==Qt::Key_A){
-            rect->moveBy(-2,0);
+            game->players[0]->setVelocity(-speed,0);
         }
         if(key==Qt::Key_D){
-            rect->moveBy(2,0);
+            game->players[0]->setVelocity(speed,0);
         }
-        if(key==Qt::Key_S){
-            rect->moveBy(0,2);
-        }
+        // if(key==Qt::Key_S){
+        //     rect->moveBy(0,2);
+        // }
 
         if(key==Qt::Key_Up)std::cout<<"player 2 up" << std::endl;
         if(key==Qt::Key_Left)std::cout<<"player 2 left" << std::endl;
@@ -89,6 +95,9 @@ void GameWidget::tick(){
 
     //draw
     for(auto e : elementWidgets) {
+        e->sync();
+    }
+    for(auto e : playerWidgets) {
         e->sync();
     }
 }

@@ -19,6 +19,7 @@ Block::Block(b2World* world,float x, float y, float width, float height) : Eleme
 
     b2FixtureDef fd;
     fd.shape = &shape;
+    fd.density = 1.0f;
     fd.friction = 0.6f;
 
     this->body = world->CreateBody(&bd);

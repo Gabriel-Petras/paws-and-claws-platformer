@@ -37,6 +37,7 @@ private:
     QGraphicsRectItem *rect;
 
     QList<ElementWidget*> elementWidgets;
+    QList<ElementWidget*> playerWidgets;
 
     void tick();
 

@@ -10,6 +10,7 @@
 class Game {
 public:
     std::vector<Element*> elements;
+    std::vector<Player*> players;
 
     Game();
     ~Game();
@@ -19,7 +20,6 @@ public:
 private:
     b2World *world;
     Level *level;
-    std::vector<Player*> players;
 
 };
 

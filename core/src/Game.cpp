@@ -26,6 +26,15 @@ Game::Game(){
     elements.push_back(new Block(world, (float)worldWidth/2,    (float)worldHeight/2,   (float)wallSize,    (float)wallSize));
     elements.push_back(new Block(world, (float)worldWidth/2,    (float)worldHeight/2,   (float)wallSize,    (float)wallSize));
     elements.push_back(new Block(world, (float)worldWidth/2,    (float)worldHeight/2,   (float)wallSize,    (float)wallSize));
+
+    auto player1 = new Player(world, 1,1);
+    auto player2 = new Player(world, 2,1);
+
+    // elements.push_back(player1);
+    // elements.push_back(player2);
+
+    players.push_back(player1);
+    players.push_back(player2);
 }
 
 Game::~Game(){
