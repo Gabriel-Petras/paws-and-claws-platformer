@@ -4,10 +4,8 @@
 #include <QElapsedTimer>
 #include <QGraphicsView>
 #include <QHash>
-#include <QPixmap>
 #include <QSet>
 #include <QTimer>
-#include <QGraphicsPixmapItem>
 #include <QLabel>
 #include "../../core/include/Game.h"
 
@@ -28,13 +26,18 @@ private:
     QTimer timer;
     QGraphicsScene *scene = nullptr;
     QSet<int> pressedKeys;
+
     double accumulator;
     int frames;
     double targetFps;
     double targetFrameTime;
     Game game;
+    QGraphicsRectItem *rect;
 
     void tick();
+
+signals:
+    void gameOver();
 };
 
-#endif // TESTWIDGET_H
+#endif

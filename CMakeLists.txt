@@ -24,6 +24,7 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(box2d)
 
+
 set(PROJECT_SOURCES
 		ui/src/main.cpp
 		ui/src/mainwindow.cpp
@@ -63,6 +64,10 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         ${PROJECT_SOURCES}
         res/assets.qrc
     )
+	target_include_directories(paws-and-claws-platformer PRIVATE
+			${CMAKE_CURRENT_SOURCE_DIR}/core/include
+			${CMAKE_CURRENT_SOURCE_DIR}/ui/include
+	)
 # Define target properties for Android with Qt 6 as:
 #    set_property(TARGET paws-and-claws-platformer APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR
 #                 ${CMAKE_CURRENT_SOURCE_DIR}/android)
@@ -94,7 +99,8 @@ set_target_properties(paws-and-claws-platformer PROPERTIES
     MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
     MACOSX_BUNDLE TRUE
-    WIN32_EXECUTABLE TRUE
+#	comment to show qDebug and qInfo in stderr and stdout
+#    WIN32_EXECUTABLE TRUE
 )
 
 include(GNUInstallDirs)

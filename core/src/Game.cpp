@@ -1,18 +1,22 @@
 #include <box2d/b2_world.h>
 
-#include "../include/Game.h"
+#include <vector>
+#include "Game.h"
 
 Game::Game(){
+    auto gravity = b2Vec2(0,-10);
+    world = new b2World(gravity);
 
+    level = nullptr;
+
+    players = new std::vector<Player>();
+    elements = new std::vector<Element>();
 }
 
 Game::~Game(){
-
-}
-
-void Game::setup(){
-    auto gravity = b2Vec2(0,-10);
-    world = new b2World(gravity);
+    delete world;
+    delete elements;
+    delete players;
 }
 
 void Game::update(){

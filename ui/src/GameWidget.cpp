@@ -1,18 +1,13 @@
 #include <iostream>
-#include <QSet>
-#include <QTimer>
 #include <QKeyEvent>
-#include <QGraphicsView>
-#include <QGraphicsPixmapItem>
-#include <QPixmap>
-#include <QPainter>
-#include <QBrush>
+#include <QGraphicsRectItem>
 
-#include "../include/GameWidget.h"
-#include "../../core/include/Game.h"
+#include "GameWidget.h"
+#include "Game.h"
 
 GameWidget::GameWidget(QWidget* parent) : QGraphicsView(parent){
     game = Game();
+
     pressedKeys = QSet<int>();
     accumulator = 0.0;
     frames = 0;
@@ -22,7 +17,11 @@ GameWidget::GameWidget(QWidget* parent) : QGraphicsView(parent){
     scene = new QGraphicsScene(this);
     this->setScene(scene);
 
-    game.setup();
+    rect = new QGraphicsRectItem(QRect(10,10,50,50));
+    rect->setBrush(Qt::blue);
+    rect->setPen(QPen(Qt::black));
+    scene->addItem(rect);
+
 
     timer.setTimerType(Qt::TimerType::PreciseTimer);
     connect(&timer, &QTimer::timeout, this, &GameWidget::tick);
@@ -59,20 +58,16 @@ void GameWidget::tick(){
     //input
     for(const auto& key : pressedKeys){
         if(key==Qt::Key_W){
-            // x--;
-            std::cout<<"player 1 up" << std::endl;
+            rect->moveBy(0,-2);
         }
         if(key==Qt::Key_A){
-            // y--;
-            std::cout<<"player 1 left" << std::endl;
+            rect->moveBy(-2,0);
         }
         if(key==Qt::Key_D){
-            // y++;
-            std::cout<<"player 1 right" << std::endl;
+            rect->moveBy(2,0);
         }
         if(key==Qt::Key_S){
-            // x++;
-            std::cout<<"player 1 down" << std::endl;
+            rect->moveBy(0,2);
         }
 
         if(key==Qt::Key_Up)std::cout<<"player 2 up" << std::endl;
