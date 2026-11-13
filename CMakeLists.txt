@@ -66,7 +66,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     qt_add_executable(paws-and-claws-platformer
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
-        res/assets.qrc
+        Res/assets.qrc
     )
 	target_include_directories(paws-and-claws-platformer PRIVATE
 			${CMAKE_CURRENT_SOURCE_DIR}/core/include
