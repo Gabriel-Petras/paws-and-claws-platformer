@@ -1,10 +1,31 @@
-#include "mainwindow.h"
+//#include "mainwindow.h"
+#include "mainmenu.h"
+#include "GameWidget.h"
 #include <QApplication>
 
 int main(int argc, char *argv[])
 {
     QApplication a = QApplication(argc, argv);
-    MainWindow w;
-    w.show();
+
+    //MainWindow w;
+    // w.show();
+    MainMenu meni;
+    meni.resize(800,400);
+    meni.show();
+
+
+
+    QObject::connect(&meni, &MainMenu::startGame, [&](){
+        meni.hide();
+
+        GameWidget *gameWindow = new GameWidget();
+        gameWindow->setAttribute(Qt::WA_DeleteOnClose);
+        gameWindow->resize(800,600);
+        QObject::connect(gameWindow, &QWidget::destroyed, [&](){
+            meni.show();
+        });
+        gameWindow->show();
+    });
+
     return QApplication::exec();
 }
