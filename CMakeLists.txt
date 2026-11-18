@@ -69,8 +69,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         Res/assets.qrc
     )
 	target_include_directories(paws-and-claws-platformer PRIVATE
-            src/core/include
-			src/ui/include
+            src
 	)
 # Define target properties for Android with Qt 6 as:
 #    set_property(TARGET paws-and-claws-platformer APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR

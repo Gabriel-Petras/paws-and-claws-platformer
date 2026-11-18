@@ -1,9 +1,8 @@
 #include <iostream>
 #include <QKeyEvent>
-#include <QGraphicsRectItem>
 
 #include "GameWidget.h"
-#include "../../core/game/Game.h"
+#include "core/game/Game.h"
 
 GameWidget::GameWidget(QWidget* parent) : QGraphicsView(parent){
     game = new Game();

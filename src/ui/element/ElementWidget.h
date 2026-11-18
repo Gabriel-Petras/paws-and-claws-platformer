@@ -2,7 +2,7 @@
 #define ELEMENT_WIDGET_H
 
 #include <QGraphicsRectItem>
-#include "../../core/element/Element.h"
+#include "core/element/Element.h"
 
 class ElementWidget : public QGraphicsRectItem {
 protected:

@@ -1,6 +1,6 @@
 #include "MainWindow.h"
 #include "ui_mainwindow.h"
-#include "../game/GameWidget.h"
+#include "ui/game/GameWidget.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)

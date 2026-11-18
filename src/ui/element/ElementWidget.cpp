@@ -3,7 +3,7 @@
 #include <qpen.h>
 #include <QGraphicsRectItem>
 
-#include "../../core/element/Element.h"
+#include "core/element/Element.h"
 
 float worldToPixels = 100;
 
