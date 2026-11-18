@@ -26,40 +26,40 @@ FetchContent_MakeAvailable(box2d)
 
 
 set(PROJECT_SOURCES
-		ui/src/main.cpp
-		ui/src/mainwindow.cpp
-		ui/include/mainwindow.h
-		ui/src/mainwindow.ui
+		src/ui/main.cpp
+		src/ui/main_window/mainwindow.cpp
+		src/ui/main_window/mainwindow.h
+		src/ui/main_window/mainwindow.ui
 		# Widgets for displaying game state and menus
-		ui/include/GameWidget.h
-		ui/src/GameWidget.cpp
-		ui/include/AssetLibrary.h
-		ui/src/AssetLibrary.cpp
+		src/ui/game/GameWidget.h
+		src/ui/game/GameWidget.cpp
+		src/ui/asset_library/AssetLibrary.h
+		src/ui/asset_library/AssetLibrary.cpp
 
 		# Game logic independent of ui framework
 
 		## Game elements
-		core/include/Element.h
-		core/src/Element.cpp
-		core/include/Hazard.h
-		core/src/Hazard.cpp
-		core/include/Player.h
-		core/src/Player.cpp
-		core/include/Block.h
-		core/src/Block.cpp
-		core/include/Ground.h
-		core/src/Ground.cpp
+		src/core/element/Element.h
+		src/core/element/Element.cpp
+		src/core/element/hazard/Hazard.h
+		src/core/element/hazard/Hazard.cpp
+		src/core/element/player/Player.h
+		src/core/element/player/Player.cpp
+		src/core/element/block/Block.h
+		src/core/element/block/Block.cpp
+		src/core/element/ground/Ground.h
+		src/core/element/ground/Ground.cpp
 
-		core/include/eElementType.h
-		core/include/eAsset.h
+		src/core/element/eElementType.h
+		src/core/asset/eAsset.h
 
 		## Game world
-		core/include/Game.h
-		core/src/Game.cpp
-		core/include/Level.h
-		core/src/Level.cpp
-		ui/include/ElementWidget.h
-		ui/src/ElementWidget.cpp
+		src/core/game/Game.h
+		src/core/game/Game.cpp
+		src/core/level/Level.h
+		src/core/level/Level.cpp
+		src/ui/element/ElementWidget.h
+		src/ui/element/ElementWidget.cpp
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
@@ -69,8 +69,8 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         Res/assets.qrc
     )
 	target_include_directories(paws-and-claws-platformer PRIVATE
-			${CMAKE_CURRENT_SOURCE_DIR}/core/include
-			${CMAKE_CURRENT_SOURCE_DIR}/ui/include
+            src/core/include
+			src/ui/include
 	)
 # Define target properties for Android with Qt 6 as:
 #    set_property(TARGET paws-and-claws-platformer APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR

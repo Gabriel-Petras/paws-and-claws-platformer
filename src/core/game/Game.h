@@ -4,8 +4,8 @@
 #include <box2d/b2_world.h>
 #include <vector>
 
-#include "Player.h"
-#include "Level.h"
+#include "../element/player/Player.h"
+#include "../level/Level.h"
 
 class Game {
 public:

@@ -1,13 +1,13 @@
-#include "Block.h"
-#include "Element.h"
+#include "Player.h"
+#include "../Element.h"
 
 #include <box2d/b2_polygon_shape.h>
 #include <box2d/b2_fixture.h>
 #include <box2d/b2_world.h>
 
-Block::Block(b2World* world,float x, float y, float width, float height) : Element(world) {
-    this->width = width;
-    this->height = height;
+Player::Player(b2World* world,float x, float y) : Element(world) {
+    width = 0.5f;
+    height = 0.5f;
 
     b2BodyDef bd;
     bd.type = b2_dynamicBody;
@@ -20,8 +20,12 @@ Block::Block(b2World* world,float x, float y, float width, float height) : Eleme
     b2FixtureDef fd;
     fd.shape = &shape;
     fd.density = 1.0f;
-    fd.friction = 0.6f;
+    fd.friction = 0.0f;
 
     this->body = world->CreateBody(&bd);
     body->CreateFixture(&fd);
+}
+
+void Player::setVelocity(float x, float y) {
+    this->body->SetLinearVelocity(b2Vec2(x,y));
 }
