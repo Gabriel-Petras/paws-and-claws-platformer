@@ -1,6 +1,6 @@
 //#include "mainwindow.h"
-#include "mainmenu.h"
-#include "GameWidget.h"
+#include "ui/main_menu/mainmenu.h"
+#include "ui/game/GameWidget.h"
 #include "ui/main_window/MainWindow.h"
 #include <QApplication>
 

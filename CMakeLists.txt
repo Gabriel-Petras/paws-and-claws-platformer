@@ -67,8 +67,8 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
         Res/assets.qrc
-	ui/include/mainmenu.h
-	ui/src/mainmenu.cpp
+	src/ui/main_menu/mainmenu.h
+	src/ui/main_menu/mainmenu.cpp
     )
 	target_include_directories(paws-and-claws-platformer PRIVATE
             src

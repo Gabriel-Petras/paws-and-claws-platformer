@@ -1,7 +1,7 @@
 #include <iostream>
 #include <QKeyEvent>
 
-#include "GameWidget.h"
+#include "ui/game/GameWidget.h"
 #include "core/game/Game.h"
 
 GameWidget::GameWidget(QWidget* parent) : QGraphicsView(parent){

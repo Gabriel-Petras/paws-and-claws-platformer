@@ -13,10 +13,14 @@ public:
 signals:
     void startGame();
     void openLevels();
+    void openHowTo();
+    void openOptions();
 private:
     QPushButton *buttonPlay;
     QPushButton *buttonLevels;
     QPushButton *buttonQuit;
+    QPushButton *buttonHowTo;
+    QPushButton *buttonOptions;
 
 };
 
