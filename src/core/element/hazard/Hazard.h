@@ -1,7 +1,7 @@
 #ifndef HAZARD_H
 #define HAZARD_H
 
-#include "Element.h"
+#include "core/element/Element.h"
 
 class Hazard : public Element {
 

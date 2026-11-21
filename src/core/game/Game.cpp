@@ -3,8 +3,8 @@
 #include <vector>
 #include "Game.h"
 
-#include "Block.h"
-#include "Ground.h"
+#include "core/element/block/Block.h"
+#include "core/element/ground/Ground.h"
 
 Game::Game(){
     float worldWidth = 4, worldHeight = 3;

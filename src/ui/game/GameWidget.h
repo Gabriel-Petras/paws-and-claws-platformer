@@ -8,8 +8,8 @@
 #include <QTimer>
 #include <QLabel>
 
-#include "ElementWidget.h"
-#include "../../core/include/Game.h"
+#include "ui/element/ElementWidget.h"
+#include "core/game/Game.h"
 
 
 class GameWidget : public QGraphicsView {
