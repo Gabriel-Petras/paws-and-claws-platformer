@@ -1,0 +1,44 @@
+MainMenu {
+    background: qlineargradient(
+        x1: 0, y1: 0,
+        x2: 0, y2: 1,
+        stop: 0.0 #5BAEE8,
+        stop: 0.25 #7EC8F2,
+        stop: 1.0 #A8DCFA
+    );
+}
+
+MainMenu QLabel#titleLabel {
+    font-family: "Press Start 2P";
+    font-size: 50px;
+    color: #FFFDF7;
+    background-color: transparent;
+    padding-bottom: 16px;
+}
+
+MainMenu QPushButton {
+    font-family: "Press Start 2P";
+    font-size: 12px;
+    color: #2B1406;
+    background-color: #FF944D;
+    border-top: 4px solid #FFC285;
+    border-left: 4px solid #FFC285;
+    border-right: 4px solid #9E4716;
+    border-bottom: 7px solid #9E4716;
+    border-radius: 3px;
+    padding: 12px 10px;
+}
+
+MainMenu QPushButton:hover {
+    background-color: #FFA86B;
+}
+
+MainMenu QPushButton:pressed {
+    background-color: #E07A34;
+    border-top: 6px solid #9E4716;
+    border-left: 4px solid #9E4716;
+    border-right: 4px solid #9E4716;
+    border-bottom: 4px solid #FFC285;
+    padding-top: 14px;
+    padding-bottom: 10px;
+}
