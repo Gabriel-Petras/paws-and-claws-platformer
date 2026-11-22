@@ -1,5 +1,6 @@
 <RCC>
   <qresource prefix="/">
+    <file alias="Styles/mainmenu.qss">../Resources/Styles/mainmenu.qss</file>
     <file alias="Tiles/block-bottom-center.png">../Resources/Tiles/block-bottom-center.png</file>
     <file alias="Tiles/block-bottom-left.png">../Resources/Tiles/block-bottom-left.png</file>
     <file alias="Tiles/block-bottom-right.png">../Resources/Tiles/block-bottom-right.png</file>

@@ -1,8 +1,11 @@
 #include "ui/main_menu/mainmenu.h"
 #include <QVBoxLayout>
 
-MainMenu::MainMenu(QWidget *parent) : QWidget(parent) {
+#include<QFile>
+#include<QString>
 
+MainMenu::MainMenu(QWidget *parent) : QWidget(parent) {
+/*
     this->setStyleSheet(R"(
         MainMenu {
             background: qlineargradient(
@@ -31,8 +34,16 @@ MainMenu::MainMenu(QWidget *parent) : QWidget(parent) {
         MainMenu QPushButton:pressed {
             background-color: #e9d5ff;
         }
-)");
+)"); */
 
+    setAttribute(Qt::WA_StyledBackground, true);
+
+    QFile styleFile(":/Styles/mainmenu.qss");
+    if (styleFile.open(QFile::ReadOnly | QFile::Text)) {
+        this->setStyleSheet(QString::fromUtf8(styleFile.readAll()));
+        styleFile.close();
+    }
+    else { qWarning() << "Ne mogu da otvorim QSS:" << styleFile.errorString(); };
 
     buttonPlay = new QPushButton("Play", this);
     buttonQuit = new QPushButton("Quit", this);

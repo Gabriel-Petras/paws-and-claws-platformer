@@ -1,0 +1,26 @@
+MainMenu {
+    background: qlineargradient(
+        x1: 0, y1: 0, x2: 1, y2: 1,
+        stop: 0 #f3e8ff,
+        stop: 0.55 #d8b4fe,
+        stop: 1 #6b4c8a
+    );
+}
+
+MainMenu QPushButton {
+    color: #2e1a47;
+    background-color: rgba(255, 255, 255, 195);
+    border: 2px solid #9d7bc7;
+    border-radius: 12px;
+    padding: 10px 20px;
+    font-weight: bold;
+}
+
+MainMenu QPushButton:hover {
+    background-color: #ffffff;
+    border-color: #7e57c2;
+}
+
+MainMenu QPushButton:pressed {
+    background-color: #e9d5ff;
+}
