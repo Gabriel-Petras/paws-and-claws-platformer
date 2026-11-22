@@ -3,38 +3,10 @@
 
 #include<QFile>
 #include<QString>
+#include<QLabel>
 
 MainMenu::MainMenu(QWidget *parent) : QWidget(parent) {
-/*
-    this->setStyleSheet(R"(
-        MainMenu {
-            background: qlineargradient(
-                x1: 0, y1: 0, x2: 1, y2: 1,
-                stop: 0 #f3e8ff,
-                stop: 0.55 #d8b4fe,
-                stop: 1 #6b4c8a
 
-            );
-        }
-
-        MainMenu QPushButton {
-            color: #2e1a47;
-            background-color: rgba(255, 255, 255, 195);
-            border: 2px solid #9d7bc7;
-            border-radius: 12px;
-            padding: 10px 20px;
-            font-weight: bold;
-        }
-
-        MainMenu QPushButton:hover {
-            background-color: #ffffff;
-            border-color: #7e57c2;
-        }
-
-        MainMenu QPushButton:pressed {
-            background-color: #e9d5ff;
-        }
-)"); */
 
     setAttribute(Qt::WA_StyledBackground, true);
 
@@ -43,7 +15,12 @@ MainMenu::MainMenu(QWidget *parent) : QWidget(parent) {
         this->setStyleSheet(QString::fromUtf8(styleFile.readAll()));
         styleFile.close();
     }
-    else { qWarning() << "Ne mogu da otvorim QSS:" << styleFile.errorString(); };
+    else { qWarning() << "Cant open QSS:" << styleFile.errorString(); };
+
+
+    titleLabel = new QLabel("PAWS & CLAWS", this);
+    titleLabel->setObjectName("titleLabel");
+    titleLabel->setAlignment(Qt::AlignCenter);
 
     buttonPlay = new QPushButton("Play", this);
     buttonQuit = new QPushButton("Quit", this);
@@ -65,11 +42,13 @@ MainMenu::MainMenu(QWidget *parent) : QWidget(parent) {
         buttonQuit
     };
 
-    int maxButtonWidth = 150;
+    int maxButtonWidth = 180;
 
     QVBoxLayout *layout = new QVBoxLayout();
-    layout->setSpacing(2);
+    layout->setSpacing(10);
     QHBoxLayout *mainlayout = new QHBoxLayout(this);
+
+    layout->addWidget(titleLabel);
 
     for( QPushButton *btn : buttons ){
         btn->setFixedWidth(maxButtonWidth);

@@ -4,6 +4,7 @@
 #include <QWidget>
 #include <QGraphicsView>
 #include <QPushButton>
+#include <QLabel>
 
 class MainMenu : public QWidget {
     Q_OBJECT
@@ -21,6 +22,8 @@ private:
     QPushButton *buttonQuit;
     QPushButton *buttonHowTo;
     QPushButton *buttonOptions;
+
+    QLabel *titleLabel;
 
 };
 
