@@ -5,9 +5,24 @@
 #include<QString>
 #include<QLabel>
 
+#include<QPixmap>
+#include<QRect>
+#include<QVector>
+#include<QDebug>
+
+struct CloudPlacement{
+    QRect sourceRect;
+    int x;
+    int y;
+    int scale;
+
+    CloudPlacement(QRect rect, int posX, int posY, int cloudScale)
+        : sourceRect(rect), x(posX), y(posY), scale(cloudScale) {}
+};
+
 MainMenu::MainMenu(QWidget *parent) : QWidget(parent) {
 
-
+    // setup za .qss
     setAttribute(Qt::WA_StyledBackground, true);
 
     QFile styleFile(":/Styles/mainmenu.qss");
@@ -21,6 +36,7 @@ MainMenu::MainMenu(QWidget *parent) : QWidget(parent) {
     titleLabel = new QLabel("PAWS & CLAWS", this);
     titleLabel->setObjectName("titleLabel");
     titleLabel->setAlignment(Qt::AlignCenter);
+
 
     buttonPlay = new QPushButton("Play", this);
     buttonQuit = new QPushButton("Quit", this);
@@ -55,10 +71,63 @@ MainMenu::MainMenu(QWidget *parent) : QWidget(parent) {
         layout->addWidget(btn, 0, Qt::AlignRight);
     }
 
-
-
-
+    setupClouds();
     mainlayout->addLayout(layout,240);
     mainlayout->setContentsMargins(40,40,150,40);
 
+}
+void MainMenu:: setupClouds(){
+    QPixmap sheet(":/Clouds/Oblaci.png");
+    if(sheet.isNull()){
+        qWarning() << "Cant load clouds from resource";
+        return;
+    }
+
+    const CloudPlacement clouds[] = {
+        { QRect(32, 39, 32, 16), 10, 110, 1 }, // 1
+        { QRect(32, 39, 32, 16), 80, 100, 4 }, // 2
+        { QRect(64,  9, 32, 17), 40, 190, 3 },
+        { QRect( 64, 39, 32, 16), 270, 90, 2 }, // 3
+        { QRect(32, 39, 32, 16), 360, 180, 1 },
+
+        { QRect(64, 39, 32, 16), 200, 165, 3 },
+
+        { QRect(64,  9, 32, 17), 360,  95, 4 },
+
+        { QRect(64,  9, 32, 17), 660, 150, 3 },
+
+
+        { QRect( 32, 39, 32, 16), 675, 20, 4 }
+
+    };
+
+    for (const CloudPlacement &cloud : clouds) {
+        QPixmap part = sheet.copy(cloud.sourceRect);
+        if (part.isNull()) {
+            continue;
+        }
+
+        if (cloud.scale > 1){
+            part = part.scaled(part.size()*cloud.scale,
+                               Qt::KeepAspectRatio,
+                               Qt::FastTransformation);
+            }
+
+        auto *labelCloud = new QLabel(this);
+        labelCloud->setPixmap(part);
+        labelCloud->setAttribute(Qt::WA_TranslucentBackground);
+        labelCloud->setAttribute(Qt::WA_TransparentForMouseEvents);
+        labelCloud->resize(part.size());
+        labelCloud->move(cloud.x, cloud.y);
+        labelCloud->raise();
+
+        //QPixmap part = sheet.copy(cfg.sourceRect)
+        //                       .scaled(cfg.sourceRect.size() * 3,
+        //                                   Qt::KeepAspectRatio,
+        //                                   Qt::FastTransformation);
+    //if(titleLabel) labelCloud->stackUnder(titleLabel);
+
+        labelCloud->show();
+
+    }
 }

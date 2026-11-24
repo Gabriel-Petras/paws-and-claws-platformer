@@ -6,6 +6,7 @@
 #include <QPushButton>
 #include <QLabel>
 
+
 class MainMenu : public QWidget {
     Q_OBJECT
 public:
@@ -24,6 +25,8 @@ private:
     QPushButton *buttonOptions;
 
     QLabel *titleLabel;
+
+    void setupClouds();
 
 };
 
