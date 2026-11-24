@@ -4,34 +4,35 @@
 #ifndef ASSET_LIBRARY_H
 #define ASSET_LIBRARY_H
 
+#include <qgraphicsitem.h>
+
 #include "QMap"
 #include "QPixmap"
 #include "core/asset/eAsset.h"
 
 class AssetLibrary {
 private:
-    const inline static QMap<eAsset, QPixmap> eAssetToQPixmap = QMap<eAsset, QPixmap>{
-            { eAsset::NotSet,              QPixmap(QString(":/Tiles/block.png"))},
+    const inline static QMap<eAsset, QString> eAssetToQPixmap = QMap<eAsset, QString>{
+        { eAsset::NotSet,              QString(":/Tiles/block.png")},
 
-            { eAsset::Block,               QPixmap(QString(":/Tiles/block.png"))},
-            { eAsset::BlockBottomCenter,   QPixmap(QString(":/Tiles/block-bottom-center.png"))},
-            { eAsset::BlockBottomLeft,     QPixmap(QString(":/Tiles/block-bottom-left.png"))},
-            { eAsset::BlockBottomRight,    QPixmap(QString(":/Tiles/block-bottom-right.png"))},
-            { eAsset::BlockCenter1,        QPixmap(QString(":/Tiles/block-center1.png"))},
-            { eAsset::BlockCenter2,        QPixmap(QString(":/Tiles/block-center2.png"))},
-            { eAsset::BlockCenterLeft,     QPixmap(QString(":/Tiles/block-center-left.png"))},
-            { eAsset::BlockCenterRight,    QPixmap(QString(":/Tiles/block-center-right.png"))},
-            { eAsset::BlockPlatformCenter, QPixmap(QString(":/Tiles/block-platform-center.png"))},
-            { eAsset::BlockPlatformLeft,   QPixmap(QString(":/Tiles/block-platform-left.png"))},
-            { eAsset::BlockPlatformRight,  QPixmap(QString(":/Tiles/block-platform-right.png"))},
-            { eAsset::BlockTopCenter,      QPixmap(QString(":/Tiles/block-top-center.png"))},
-            { eAsset::BlockTopLeft,        QPixmap(QString(":/Tiles/block-top-left.png"))},
-            { eAsset::BlockTopRight,       QPixmap(QString(":/Tiles/block-top-right.png"))},
-            };
+        { eAsset::Block,               QString(":/Tiles/block.png")},
+        { eAsset::BlockBottomCenter,   QString(":/Tiles/block-bottom-center.png")},
+        { eAsset::BlockBottomLeft,     QString(":/Tiles/block-bottom-left.png")},
+        { eAsset::BlockBottomRight,    QString(":/Tiles/block-bottom-right.png")},
+        { eAsset::BlockCenter1,        QString(":/Tiles/block-center1.png")},
+        { eAsset::BlockCenter2,        QString(":/Tiles/block-center2.png")},
+        { eAsset::BlockCenterLeft,     QString(":/Tiles/block-center-left.png")},
+        { eAsset::BlockCenterRight,    QString(":/Tiles/block-center-right.png")},
+        { eAsset::BlockPlatformCenter, QString(":/Tiles/block-platform-center.png")},
+        { eAsset::BlockPlatformLeft,   QString(":/Tiles/block-platform-left.png")},
+        { eAsset::BlockPlatformRight,  QString(":/Tiles/block-platform-right.png")},
+        { eAsset::BlockTopCenter,      QString(":/Tiles/block-top-center.png")},
+        { eAsset::BlockTopLeft,        QString(":/Tiles/block-top-left.png")},
+        { eAsset::BlockTopRight,       QString(":/Tiles/block-top-right.png")},
+    };
 
 public:
-    AssetLibrary();
-    ~AssetLibrary();
+    static QPixmap getAsset(eAsset asset);
 };
 
 #endif

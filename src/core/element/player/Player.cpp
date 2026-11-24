@@ -30,3 +30,7 @@ Player::Player(b2World* world,float x, float y) : Element(world) {
 void Player::setVelocity(float x, float y) {
     this->body->SetLinearVelocity(b2Vec2(x,y));
 }
+
+eElementType Player::getType() {
+    return eElementType::Player;
+}

@@ -10,6 +10,7 @@
 
 #include "ui/element/ElementWidget.h"
 #include "core/game/Game.h"
+#include "ui/asset_library/AssetLibrary.h"
 
 
 class GameWidget : public QGraphicsView {
@@ -33,8 +34,8 @@ private:
     int frames;
     double targetFps;
     double targetFrameTime;
+    AssetLibrary assetLibrary;
     Game *game;
-    QGraphicsRectItem *rect;
 
     QList<ElementWidget*> elementWidgets;
     QList<ElementWidget*> playerWidgets;

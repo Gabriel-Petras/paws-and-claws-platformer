@@ -26,3 +26,7 @@ Block::Block(b2World* world,float x, float y, float width, float height) : Eleme
     this->body = world->CreateBody(&bd);
     body->CreateFixture(&fd);
 }
+
+eElementType Block::getType() {
+    return eElementType::Block;
+}

@@ -8,6 +8,8 @@ public:
     Player(b2World* world, float x, float y);
 
     void setVelocity(float x, float y);
+
+    eElementType getType() override;
 };
 
 #endif

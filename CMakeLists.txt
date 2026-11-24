@@ -27,8 +27,8 @@ FetchContent_MakeAvailable(box2d)
 
 set(PROJECT_SOURCES
 		src/ui/main.cpp
-		src/ui/main_window/mainwindow.cpp
-		src/ui/main_window/mainwindow.h
+		src/ui/main_window/MainWindow.cpp
+		src/ui/main_window/MainWindow.h
 		src/ui/main_window/mainwindow.ui
 		# Widgets for displaying game state and menus
 		src/ui/game/GameWidget.h
@@ -60,6 +60,8 @@ set(PROJECT_SOURCES
 		src/core/level/Level.cpp
 		src/ui/element/ElementWidget.h
 		src/ui/element/ElementWidget.cpp
+		src/ui/main_menu/mainmenu.h
+		src/ui/main_menu/mainmenu.cpp
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
@@ -67,8 +69,6 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
         Res/assets.qrc
-	src/ui/main_menu/mainmenu.h
-	src/ui/main_menu/mainmenu.cpp
     )
 	target_include_directories(paws-and-claws-platformer PRIVATE
             src

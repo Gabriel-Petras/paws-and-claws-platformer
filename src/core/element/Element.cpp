@@ -24,3 +24,7 @@ float Element::getX() {
 float Element::getY() {
     return body->GetPosition().y;
 }
+
+eElementType Element::getType() {
+    return eElementType::NotSet;
+}

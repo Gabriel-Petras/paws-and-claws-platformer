@@ -7,6 +7,7 @@ enum class eElementType {
     Hazard = 2,
     Block = 3,
     InteractivePlatform = 4,
+    Ground = 5,
 };
 
 #endif

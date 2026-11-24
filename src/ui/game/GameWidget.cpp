@@ -16,11 +16,6 @@ GameWidget::GameWidget(QWidget* parent) : QGraphicsView(parent){
     scene = new QGraphicsScene(this);
     this->setScene(scene);
 
-    rect = new QGraphicsRectItem(QRect(10,10,50,50));
-    rect->setBrush(Qt::blue);
-    rect->setPen(QPen(Qt::black));
-    scene->addItem(rect);
-
     for (const auto element : game->elements) {
         auto e = new ElementWidget(element);
         elementWidgets.append(e);
@@ -92,11 +87,14 @@ void GameWidget::tick(){
     game->update();
     float x = game->elements.back()->getX();
 
+    FrameData data{};
+    data.currentFrame = frames;
+
     //draw
     for(auto e : elementWidgets) {
-        e->sync();
+        e->sync(data);
     }
     for(auto e : playerWidgets) {
-        e->sync();
+        e->sync(data);
     }
 }
