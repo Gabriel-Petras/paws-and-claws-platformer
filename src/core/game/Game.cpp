@@ -49,5 +49,16 @@ Game::~Game(){
 }
 
 void Game::update(){
+    for (const auto& player : players) {
+        auto velocity = player->getVelocity();
+        auto inputState = player->inputState;
+        if (inputState.up) velocity.y = 2;
+        if (inputState.right!=inputState.left) {
+            if (inputState.left) velocity.x = -2;
+            if (inputState.right) velocity.x = 2;
+        }
+        player->setVelocity(velocity);
+    }
+
     world->Step(1.0/60.0, 10, 10);
 }

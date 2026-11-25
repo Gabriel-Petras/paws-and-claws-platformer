@@ -60,32 +60,18 @@ void GameView::focusOutEvent(QFocusEvent *e) {
 
 void GameView::tick(){
     //input
-    for(const auto& key : pressedKeys){
-        float speed = 0.3;
-        if(key==Qt::Key_W){
-            game->players[0]->setVelocity(0,speed);
-        }
-        if(key==Qt::Key_A){
-            game->players[0]->setVelocity(-speed,0);
-        }
-        if(key==Qt::Key_D){
-            game->players[0]->setVelocity(speed,0);
-        }
-        // if(key==Qt::Key_S){
-        //     rect->moveBy(0,2);
-        // }
+    game->players[0]->inputState.up = pressedKeys.contains(Qt::Key_W);
+    game->players[0]->inputState.left = pressedKeys.contains(Qt::Key_A);
+    game->players[0]->inputState.right = pressedKeys.contains(Qt::Key_D);
 
-        if(key==Qt::Key_Up)std::cout<<"player 2 up" << std::endl;
-        if(key==Qt::Key_Left)std::cout<<"player 2 left" << std::endl;
-        if(key==Qt::Key_Right)std::cout<<"player 2 right" << std::endl;
-    }
-
+    game->players[1]->inputState.up = pressedKeys.contains(Qt::Key_Up);
+    game->players[1]->inputState.left = pressedKeys.contains(Qt::Key_Left);
+    game->players[1]->inputState.right = pressedKeys.contains(Qt::Key_Right);
 
     // update
     accumulator += targetFrameTime;
     frames++;
     game->update();
-    float x = game->elements.back()->getX();
 
     FrameData data{};
     data.currentFrame = frames;

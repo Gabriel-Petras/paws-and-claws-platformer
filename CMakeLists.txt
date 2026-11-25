@@ -66,6 +66,8 @@ set(PROJECT_SOURCES
 		src/ui/game/game_widget/GameWidget.h
 		src/ui/router/RouterWidget.cpp
 		src/ui/router/RouterWidget.h
+		src/core/element/player/player_input_state/InputState.cpp
+		src/core/element/player/player_input_state/InputState.h
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)

@@ -34,6 +34,7 @@ private:
     int frames;
     double targetFps;
     double targetFrameTime;
+
     AssetLibrary assetLibrary;
     Game *game;
 

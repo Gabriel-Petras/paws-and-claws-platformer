@@ -1,5 +1,7 @@
 #include "RouterWidget.h"
 
+#include <QApplication>
+
 RouterWidget::RouterWidget() {
     gameWidget = new GameWidget();
     mainMenu = new MainMenu();
@@ -13,7 +15,7 @@ RouterWidget::RouterWidget() {
         setCurrentWidget(gameWidget);
     });
 
-    // connect(mainMenu, &MainMenu::, this, [this] {
-    //     setCurrentWidget(gameWidget);
-    // });
+    connect(mainMenu, &MainMenu::quit, this, [] {
+        QApplication::quit();
+    });
 }
