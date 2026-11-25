@@ -15,22 +15,30 @@ float worldToScene(float value) {
 
 ElementWidget::ElementWidget(Element* element) {
    this->element = element;
+   QPixmap pixmap;
    switch (element->getType()) {
-      case eElementType::Block:  this->setPixmap(AssetLibrary::getAsset(eAsset::Block));        break;
-      case eElementType::Ground: this->setPixmap(AssetLibrary::getAsset(eAsset::BlockCenter1)); break;
-      case eElementType::Player: this->setPixmap(AssetLibrary::getAsset(eAsset::Block));        break;
-      default:                   this->setPixmap(AssetLibrary::getAsset(eAsset::Block));        break;
+      case eElementType::Block:  pixmap = AssetLibrary::getAsset(eAsset::Block);        break;
+      case eElementType::Ground: pixmap = AssetLibrary::getAsset(eAsset::BlockCenter1); break;
+      case eElementType::Player: pixmap = AssetLibrary::getAsset(eAsset::Block);        break;
+      default:                   pixmap = AssetLibrary::getAsset(eAsset::Block);        break;
    }
+
+   setPixmap(pixmap);
+   setOffset(-pixmap.width() / 2.0, -pixmap.height() / 2.0);
 }
 
 void ElementWidget::sync(FrameData frameData) {
-   float x        = worldToScene(element->getX());
-   float y        = -worldToScene(element->getY());
-   float width    = worldToScene(element->getWidth());
-   float height   = worldToScene(element->getHeight());
-   auto angle     = -qRadiansToDegrees(element->getAngle());
+   const qreal x        = worldToScene(element->getX());
+   const qreal y        = -worldToScene(element->getY());
+   const qreal width    = worldToScene(element->getWidth());
+   const qreal height   = worldToScene(element->getHeight());
+   const qreal angle     = -qRadiansToDegrees(element->getAngle());
 
+   const auto& pixmap = this->pixmap();
+   QTransform t;
+   t.rotate(angle);
+   t.scale(width / pixmap.width(), height / pixmap.height());
+
+   this->setTransform(t);
    this->setPos(x,y);
-   // setRect(QRect(x-width/2,y-height/2,width, height));
-   // setRotation(angle);
 }
