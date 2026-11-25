@@ -1,13 +1,14 @@
 #include "MainWindow.h"
 #include "ui_mainwindow.h"
-#include "ui/game/GameWidget.h"
+#include "../game/game_view/GameView.h"
+#include "ui/router/RouterWidget.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
-    setCentralWidget(new GameWidget());
+    setCentralWidget(new RouterWidget());
 }
 
 MainWindow::~MainWindow()

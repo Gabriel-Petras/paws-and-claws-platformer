@@ -1,5 +1,5 @@
-#ifndef GAME_WIDGET_H
-#define GAME_WIDGET_H
+#ifndef GAME_VIEW_H
+#define GAME_VIEW_H
 
 #include <QElapsedTimer>
 #include <QGraphicsView>
@@ -13,10 +13,10 @@
 #include "ui/asset_library/AssetLibrary.h"
 
 
-class GameWidget : public QGraphicsView {
+class GameView : public QGraphicsView {
     Q_OBJECT
 public:
-    explicit GameWidget(QWidget *parent = nullptr);
+    explicit GameView(QWidget *parent = nullptr);
 
 protected:
     void keyPressEvent(QKeyEvent *e) override;

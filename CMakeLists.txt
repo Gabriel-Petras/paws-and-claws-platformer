@@ -31,8 +31,8 @@ set(PROJECT_SOURCES
 		src/ui/main_window/MainWindow.h
 		src/ui/main_window/mainwindow.ui
 		# Widgets for displaying game state and menus
-		src/ui/game/GameWidget.h
-		src/ui/game/GameWidget.cpp
+		src/ui/game/game_view/GameView.h
+		src/ui/game/game_view/GameView.cpp
 		src/ui/asset_library/AssetLibrary.h
 		src/ui/asset_library/AssetLibrary.cpp
 
@@ -62,6 +62,10 @@ set(PROJECT_SOURCES
 		src/ui/element/ElementWidget.cpp
 		src/ui/main_menu/mainmenu.h
 		src/ui/main_menu/mainmenu.cpp
+		src/ui/game/game_widget/GameWidget.cpp
+		src/ui/game/game_widget/GameWidget.h
+		src/ui/router/RouterWidget.cpp
+		src/ui/router/RouterWidget.h
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)

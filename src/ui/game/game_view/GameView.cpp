@@ -1,10 +1,10 @@
 #include <iostream>
 #include <QKeyEvent>
 
-#include "ui/game/GameWidget.h"
+#include "GameView.h"
 #include "core/game/Game.h"
 
-GameWidget::GameWidget(QWidget* parent) : QGraphicsView(parent){
+GameView::GameView(QWidget* parent) : QGraphicsView(parent){
     game = new Game();
 
     pressedKeys = QSet<int>();
@@ -28,37 +28,37 @@ GameWidget::GameWidget(QWidget* parent) : QGraphicsView(parent){
     }
 
     timer.setTimerType(Qt::TimerType::PreciseTimer);
-    connect(&timer, &QTimer::timeout, this, &GameWidget::tick);
+    connect(&timer, &QTimer::timeout, this, &GameView::tick);
     timer.start(targetFrameTime);
 }
 
-void GameWidget::keyPressEvent(QKeyEvent *e) {
+void GameView::keyPressEvent(QKeyEvent *e) {
     if(!e->isAutoRepeat()){
         pressedKeys.insert(e->key());
     }
     QGraphicsView::keyPressEvent(e);
 }
 
-void GameWidget::keyReleaseEvent(QKeyEvent *e) {
+void GameView::keyReleaseEvent(QKeyEvent *e) {
     if(!e->isAutoRepeat() && pressedKeys.contains(e->key())){
         pressedKeys.remove(e->key());
     }
     QGraphicsView::keyReleaseEvent(e);
 }
 
-void GameWidget::mousePressEvent(QMouseEvent *e) {
+void GameView::mousePressEvent(QMouseEvent *e) {
     // std::cout << "mouse press" << std::endl;
 }
 
-void GameWidget::resizeEvent(QResizeEvent *e) {
+void GameView::resizeEvent(QResizeEvent *e) {
     // std::cout << "resize event" << std::endl;
 }
 
-void GameWidget::focusOutEvent(QFocusEvent *e) {
+void GameView::focusOutEvent(QFocusEvent *e) {
     // std::cout << "focus out" << std::endl;
 }
 
-void GameWidget::tick(){
+void GameView::tick(){
     //input
     for(const auto& key : pressedKeys){
         float speed = 0.3;
