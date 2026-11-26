@@ -6,13 +6,14 @@
 #include <box2d/b2_fixture.h>
 #include <box2d/b2_world.h>
 
-Player::Player(b2World* world,float x, float y) : Element(world) {
+Player::Player(b2World* world, float x, float y) : Element(world) {
     width = 0.5f;
     height = 0.5f;
 
     b2BodyDef bd;
+    bd.userData.pointer = reinterpret_cast<uintptr_t>(this);
     bd.type = b2_dynamicBody;
-    bd.position.Set(x,y);
+    bd.position.Set(x, y);
     bd.allowSleep = false;
     bd.fixedRotation = true;
 
@@ -30,7 +31,7 @@ Player::Player(b2World* world,float x, float y) : Element(world) {
 }
 
 void Player::setVelocity(float x, float y) {
-    this->body->SetLinearVelocity(b2Vec2(x,y));
+    this->body->SetLinearVelocity(b2Vec2(x, y));
 }
 
 void Player::setVelocity(b2Vec2 velocity) {
