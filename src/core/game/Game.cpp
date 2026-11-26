@@ -5,12 +5,14 @@
 
 #include "core/element/block/Block.h"
 #include "core/element/ground/Ground.h"
+#include "game_world/GameWorldContactListener.h"
 
 Game::Game(){
     float worldWidth = 4, worldHeight = 3;
     float wallSize = 0.1;
     auto gravity = b2Vec2(0,-10);
     world = new b2World(gravity);
+    world->SetContactListener(new GameWorldContactListener());
     world->SetAllowSleeping(false);
 
     level = nullptr;
@@ -30,9 +32,6 @@ Game::Game(){
     auto player1 = new Player(world, 1,1);
     auto player2 = new Player(world, 2,1);
 
-    // elements.push_back(player1);
-    // elements.push_back(player2);
-
     players.push_back(player1);
     players.push_back(player2);
 }
@@ -50,13 +49,19 @@ Game::~Game(){
 
 void Game::update(){
     for (const auto& player : players) {
+        float maxSpeed = 2;
+        float acceleration = 0.5;
+
         auto velocity = player->getVelocity();
         auto inputState = player->inputState;
-        if (inputState.up) velocity.y = 2;
-        if (inputState.right!=inputState.left) {
-            if (inputState.left) velocity.x = -2;
-            if (inputState.right) velocity.x = 2;
+
+        if (inputState.up && player->canJump) {
+            velocity.y = 2;
+            player->canJump = false;
         }
+        if (inputState.left) velocity.x = std::max(velocity.x - acceleration, -maxSpeed);
+        if (inputState.right) velocity.x = std::min(velocity.x + acceleration, maxSpeed);
+
         player->setVelocity(velocity);
     }
 

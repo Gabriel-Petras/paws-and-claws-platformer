@@ -26,18 +26,6 @@ FetchContent_MakeAvailable(box2d)
 
 
 set(PROJECT_SOURCES
-		src/ui/main.cpp
-		src/ui/main_window/MainWindow.cpp
-		src/ui/main_window/MainWindow.h
-		src/ui/main_window/mainwindow.ui
-		# Widgets for displaying game state and menus
-		src/ui/game/game_view/GameView.h
-		src/ui/game/game_view/GameView.cpp
-		src/ui/asset_library/AssetLibrary.h
-		src/ui/asset_library/AssetLibrary.cpp
-
-		# Game logic independent of ui framework
-
 		## Game elements
 		src/core/element/Element.h
 		src/core/element/Element.cpp
@@ -58,6 +46,11 @@ set(PROJECT_SOURCES
 		src/core/game/Game.cpp
 		src/core/level/Level.h
 		src/core/level/Level.cpp
+		src/core/element/player/player_input_state/InputState.cpp
+		src/core/element/player/player_input_state/InputState.h
+		src/core/game/game_world/GameWorldContactListener.cpp
+		src/core/game/game_world/GameWorldContactListener.h
+
 		src/ui/element/ElementWidget.h
 		src/ui/element/ElementWidget.cpp
 		src/ui/main_menu/mainmenu.h
@@ -66,8 +59,17 @@ set(PROJECT_SOURCES
 		src/ui/game/game_widget/GameWidget.h
 		src/ui/router/RouterWidget.cpp
 		src/ui/router/RouterWidget.h
-		src/core/element/player/player_input_state/InputState.cpp
-		src/core/element/player/player_input_state/InputState.h
+
+		src/ui/main.cpp
+		src/ui/main_window/MainWindow.cpp
+		src/ui/main_window/MainWindow.h
+		src/ui/main_window/mainwindow.ui
+
+		# Widgets for displaying game state and menus
+		src/ui/game/game_view/GameView.h
+		src/ui/game/game_view/GameView.cpp
+		src/ui/asset_library/AssetLibrary.h
+		src/ui/asset_library/AssetLibrary.cpp
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)

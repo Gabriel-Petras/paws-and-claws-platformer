@@ -20,6 +20,7 @@ Player::Player(b2World* world,float x, float y) : Element(world) {
     shape.SetAsBox(width/2, height/2);
 
     b2FixtureDef fd;
+    fd.userData.pointer = reinterpret_cast<uintptr_t>(this);
     fd.shape = &shape;
     fd.density = 1.0f;
     fd.friction = 0.5f;
