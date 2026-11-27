@@ -29,6 +29,17 @@ private:
     QLabel *titleLabel;
 
     void setupClouds();
+    int drawGround(QPainter& painter);
+
+    QPixmap sheet;
+    QPixmap clouds;
+    QPixmap ground;
+    QPixmap dirt;
+    QPixmap dogSheet;
+    std::array<int, 3> tailFrames = {0,1,2};
+    const std::array<int,5> tailFramesSteps = {0,1,2,1,0};
+    int tailWagsLeft = 0;
+    void drawDog(QPainter& painter, int groundY);
 protected:
     void paintEvent(QPaintEvent* event) override;
 

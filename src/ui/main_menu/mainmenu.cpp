@@ -28,13 +28,18 @@ MainMenu::MainMenu(QWidget *parent) : QWidget(parent) {
 
     // setup za .qss
     setAttribute(Qt::WA_StyledBackground, true);
-
     QFile styleFile(":/Styles/mainmenu.qss");
     if (styleFile.open(QFile::ReadOnly | QFile::Text)) {
         this->setStyleSheet(QString::fromUtf8(styleFile.readAll()));
         styleFile.close();
     }
     else { qWarning() << "Cant open QSS:" << styleFile.errorString(); };
+
+
+    sheet = QPixmap(":/Clouds/Oblaci1.png");
+    ground = QPixmap(":/Tiles/block-top-center.png");
+    dirt = QPixmap(":/Tiles/block-bottom-center.png");
+    dogSheet = QPixmap(":/Characters/Karakter1.png");
 
 
     titleLabel = new QLabel("PAWS & CLAWS", this);
@@ -81,7 +86,7 @@ MainMenu::MainMenu(QWidget *parent) : QWidget(parent) {
 
 }
 void MainMenu:: setupClouds(){
-    QPixmap sheet(":/Clouds/Oblaci1.png");
+
     if(sheet.isNull()){
         qWarning() << "Cant load clouds from resource";
         return;
@@ -130,11 +135,16 @@ void MainMenu:: setupClouds(){
 void MainMenu::paintEvent(QPaintEvent* event) {
     QWidget::paintEvent(event);
 
-    QPixmap ground(":/Tiles/block-top-center.png");
-    QPixmap dirt(":/Tiles/block-bottom-center.png");
-
-    if (ground.isNull() || ground.width() <= 0) return;
     QPainter painter(this);
+    const int groundY = drawGround(painter);
+    drawDog(painter, groundY);
+
+}
+int MainMenu:: drawGround(QPainter& painter){
+
+
+
+    if (ground.isNull() || ground.width() <= 0) return -1;
 
     int dirtDrawHeight = 0;
     int dirtY = height();
@@ -162,6 +172,25 @@ void MainMenu::paintEvent(QPaintEvent* event) {
         painter.drawPixmap(x, y, ground, 0, 0, currentW, drawH);
     }
 
+    return y;
 }
+void MainMenu:: drawDog(QPainter& painter, int groundY){
+    if (dogSheet.isNull() || dogSheet.width()<4 | dogSheet.height()<4)
+        return;
 
+    const int frameSize = dogSheet.width() /4;
+    const int index = tailFrames[tailFramesSteps[tailWagsLeft]];
+
+    const int srcX = (index % 4) * frameSize;
+    const int srcY = (index / 4) * frameSize;
+
+    const int scale = 4;
+    const int size = frameSize * scale;
+    const int yOffset = 12;
+    const int x = 80;
+    const int y = groundY - size + yOffset;
+
+    painter.drawPixmap(x,y, size, size, dogSheet, srcX, srcY, frameSize, frameSize);
+
+}
 
