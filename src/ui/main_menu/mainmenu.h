@@ -5,6 +5,7 @@
 #include <QGraphicsView>
 #include <QPushButton>
 #include <QLabel>
+#include <QPaintEvent>
 
 
 class MainMenu : public QWidget {
@@ -28,6 +29,8 @@ private:
     QLabel *titleLabel;
 
     void setupClouds();
+protected:
+    void paintEvent(QPaintEvent* event) override;
 
 };
 

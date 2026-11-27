@@ -9,6 +9,8 @@
 #include<QRect>
 #include<QVector>
 #include<QDebug>
+#include<QPainter>
+#include<algorithm>
 
 struct CloudPlacement{
     QRect sourceRect;
@@ -77,27 +79,25 @@ MainMenu::MainMenu(QWidget *parent) : QWidget(parent) {
 
 }
 void MainMenu:: setupClouds(){
-    QPixmap sheet(":/Clouds/Oblaci.png");
+    QPixmap sheet(":/Clouds/Oblaci1.png");
     if(sheet.isNull()){
         qWarning() << "Cant load clouds from resource";
         return;
     }
 
     const CloudPlacement clouds[] = {
-        { QRect(32, 39, 32, 16), 10, 110, 1 }, // 1
-        { QRect(32, 39, 32, 16), 80, 100, 4 }, // 2
-        { QRect(64,  9, 32, 17), 40, 190, 3 },
-        { QRect( 64, 39, 32, 16), 270, 90, 2 }, // 3
-        { QRect(32, 39, 32, 16), 360, 180, 1 },
-
+        { QRect(32, 39, 32, 16), 10, 110, 1 },
+        { QRect(4,  11, 27, 13), 80, 25, 4 },
+        { QRect(34, 11, 29, 16), 40, 190, 3 },
+        { QRect(0, 39, 32, 16), 270, 30, 2 },
+        { QRect(66, 8, 27, 15), 360, 180, 1 },
         { QRect(64, 39, 32, 16), 200, 165, 3 },
-
-        { QRect(64,  9, 32, 17), 360,  95, 4 },
-
+        { QRect(32,  0, 32, 32), 360,  1, 4 },
         { QRect(64,  9, 32, 17), 660, 150, 3 },
-
-
-        { QRect( 32, 39, 32, 16), 675, 20, 4 }
+        { QRect(66, 8, 27, 15),  300, 230, 3},
+        { QRect(97, 6, 31, 20), 655, 20, 4 },
+        { QRect(96, 32, 32, 20), 450, 170, 3},
+        { QRect(96, 64, 32, 20), 550, 220, 3}
 
     };
 
@@ -121,13 +121,25 @@ void MainMenu:: setupClouds(){
         labelCloud->move(cloud.x, cloud.y);
         labelCloud->raise();
 
-        //QPixmap part = sheet.copy(cfg.sourceRect)
-        //                       .scaled(cfg.sourceRect.size() * 3,
-        //                                   Qt::KeepAspectRatio,
-        //                                   Qt::FastTransformation);
-    //if(titleLabel) labelCloud->stackUnder(titleLabel);
 
         labelCloud->show();
-
     }
 }
+void MainMenu::paintEvent(QPaintEvent* event) {
+    QWidget::paintEvent(event);
+
+    QPixmap ground(":/Tiles/block-top-center.png");
+    if (ground.isNull() || ground.width() <= 0) return;
+
+    const int groundHeight = 128;
+    const int drawH = std::min(groundHeight, ground.height());
+    const int y = height() - drawH;
+
+    QPainter painter(this);
+    for (int x = 0; x < width(); x += ground.width()) {
+        const int currentW = std::min(ground.width(), width() - x);
+        painter.drawPixmap(x, y, ground, 0, 0, currentW, drawH);
+    }
+}
+
+
