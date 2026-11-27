@@ -12,6 +12,8 @@
 #include<QPainter>
 #include<algorithm>
 
+using namespace std;
+
 struct CloudPlacement{
     QRect sourceRect;
     int x;
@@ -75,7 +77,7 @@ MainMenu::MainMenu(QWidget *parent) : QWidget(parent) {
 
     setupClouds();
     mainlayout->addLayout(layout,240);
-    mainlayout->setContentsMargins(40,40,150,40);
+    mainlayout->setContentsMargins(40,40,110,60);
 
 }
 void MainMenu:: setupClouds(){
@@ -129,17 +131,37 @@ void MainMenu::paintEvent(QPaintEvent* event) {
     QWidget::paintEvent(event);
 
     QPixmap ground(":/Tiles/block-top-center.png");
+    QPixmap dirt(":/Tiles/block-bottom-center.png");
+
     if (ground.isNull() || ground.width() <= 0) return;
-
-    const int groundHeight = 128;
-    const int drawH = std::min(groundHeight, ground.height());
-    const int y = height() - drawH;
-
     QPainter painter(this);
+
+    int dirtDrawHeight = 0;
+    int dirtY = height();
+
+    if (!dirt.isNull() && dirt.width() > 0) {
+        const int dirtHeight = 16;
+        dirtDrawHeight = min(dirtHeight, min(dirt.height(), height()));
+        dirtY = height() - dirtDrawHeight;
+
+        if (dirtDrawHeight > 0) {
+            for (int x = 0; x < width(); x += dirt.width()) {
+                const int currentW = min(dirt.width(), width() - x);
+                painter.drawPixmap(x, dirtY, dirt, 0, 0, currentW, dirtDrawHeight);
+            }
+        }
+    }
+
+    int groundHeight = 32;
+    const int drawH = min(groundHeight, ground.height());
+    const int y = dirtY - drawH;
+
+
     for (int x = 0; x < width(); x += ground.width()) {
-        const int currentW = std::min(ground.width(), width() - x);
+        const int currentW = min(ground.width(), width() - x);
         painter.drawPixmap(x, y, ground, 0, 0, currentW, drawH);
     }
+
 }
 
 
