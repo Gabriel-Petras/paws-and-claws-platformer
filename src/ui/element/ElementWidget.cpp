@@ -4,6 +4,8 @@
 #include <QGraphicsRectItem>
 
 #include "core/element/Element.h"
+#include "ui/asset_library/AssetLibrary.h"
+#include "core/asset/eAsset.h"
 
 float worldToPixels = 100;
 
@@ -11,21 +13,32 @@ float worldToScene(float value) {
    return worldToPixels * value;
 }
 
-ElementWidget::ElementWidget(Element* element, QGraphicsItem *parent) : QGraphicsRectItem(parent) {
+ElementWidget::ElementWidget(Element* element) {
    this->element = element;
-   setBrush(Qt::blue);
-   setPen(QPen(Qt::black));
-   // setTransformOriginPoint(rect().center());
-   sync();
+   QPixmap pixmap;
+   switch (element->getType()) {
+      case eElementType::Block:  pixmap = AssetLibrary::getAsset(eAsset::Block);        break;
+      case eElementType::Ground: pixmap = AssetLibrary::getAsset(eAsset::BlockCenter1); break;
+      case eElementType::Player: pixmap = AssetLibrary::getAsset(eAsset::Block);        break;
+      default:                   pixmap = AssetLibrary::getAsset(eAsset::Block);        break;
+   }
+
+   setPixmap(pixmap);
+   setOffset(-pixmap.width() / 2.0, -pixmap.height() / 2.0);
 }
 
-void ElementWidget::sync() {
-   float x        = worldToScene(element->getX());
-   float y        = -worldToScene(element->getY());
-   float width    = worldToScene(element->getWidth());
-   float height   = worldToScene(element->getHeight());
-   auto angle     = -qRadiansToDegrees(element->getAngle());
+void ElementWidget::sync(FrameData frameData) {
+   const qreal x        = worldToScene(element->getX());
+   const qreal y        = -worldToScene(element->getY());
+   const qreal width    = worldToScene(element->getWidth());
+   const qreal height   = worldToScene(element->getHeight());
+   const qreal angle     = -qRadiansToDegrees(element->getAngle());
 
-   setRect(QRect(x-width/2,y-height/2,width, height));
-   // setRotation(angle);
+   const auto& pixmap = this->pixmap();
+   QTransform t;
+   t.rotate(angle);
+   t.scale(width / pixmap.width(), height / pixmap.height());
+
+   this->setTransform(t);
+   this->setPos(x,y);
 }

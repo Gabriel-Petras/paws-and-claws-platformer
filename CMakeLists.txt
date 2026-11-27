@@ -27,12 +27,12 @@ FetchContent_MakeAvailable(box2d)
 
 set(PROJECT_SOURCES
 		src/ui/main.cpp
-		src/ui/main_window/mainwindow.cpp
-		src/ui/main_window/mainwindow.h
+		src/ui/main_window/MainWindow.cpp
+		src/ui/main_window/MainWindow.h
 		src/ui/main_window/mainwindow.ui
 		# Widgets for displaying game state and menus
-		src/ui/game/GameWidget.h
-		src/ui/game/GameWidget.cpp
+		src/ui/game/game_view/GameView.h
+		src/ui/game/game_view/GameView.cpp
 		src/ui/asset_library/AssetLibrary.h
 		src/ui/asset_library/AssetLibrary.cpp
 
@@ -60,6 +60,14 @@ set(PROJECT_SOURCES
 		src/core/level/Level.cpp
 		src/ui/element/ElementWidget.h
 		src/ui/element/ElementWidget.cpp
+		src/ui/main_menu/mainmenu.h
+		src/ui/main_menu/mainmenu.cpp
+		src/ui/game/game_widget/GameWidget.cpp
+		src/ui/game/game_widget/GameWidget.h
+		src/ui/router/RouterWidget.cpp
+		src/ui/router/RouterWidget.h
+		src/core/element/player/player_input_state/InputState.cpp
+		src/core/element/player/player_input_state/InputState.h
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
@@ -67,8 +75,6 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         MANUAL_FINALIZATION
         ${PROJECT_SOURCES}
         Res/assets.qrc
-	src/ui/main_menu/mainmenu.h
-	src/ui/main_menu/mainmenu.cpp
     )
 	target_include_directories(paws-and-claws-platformer PRIVATE
             src

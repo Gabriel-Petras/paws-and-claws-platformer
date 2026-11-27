@@ -6,6 +6,8 @@
 class Block : public Element {
 public:
     Block(b2World* world, float x, float y, float width, float height);
+
+    eElementType getType() override;
 };
 
 #endif

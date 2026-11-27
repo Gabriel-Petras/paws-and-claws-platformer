@@ -14,6 +14,7 @@ Player::Player(b2World* world,float x, float y) : Element(world) {
     bd.type = b2_dynamicBody;
     bd.position.Set(x,y);
     bd.allowSleep = false;
+    bd.fixedRotation = true;
 
     b2PolygonShape shape;
     shape.SetAsBox(width/2, height/2);
@@ -21,7 +22,7 @@ Player::Player(b2World* world,float x, float y) : Element(world) {
     b2FixtureDef fd;
     fd.shape = &shape;
     fd.density = 1.0f;
-    fd.friction = 0.0f;
+    fd.friction = 0.5f;
 
     this->body = world->CreateBody(&bd);
     body->CreateFixture(&fd);
@@ -29,4 +30,16 @@ Player::Player(b2World* world,float x, float y) : Element(world) {
 
 void Player::setVelocity(float x, float y) {
     this->body->SetLinearVelocity(b2Vec2(x,y));
+}
+
+void Player::setVelocity(b2Vec2 velocity) {
+    this->body->SetLinearVelocity(velocity);
+}
+
+b2Vec2 Player::getVelocity() {
+    return this->body->GetLinearVelocity();
+}
+
+eElementType Player::getType() {
+    return eElementType::Player;
 }

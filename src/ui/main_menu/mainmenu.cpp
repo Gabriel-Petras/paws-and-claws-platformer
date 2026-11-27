@@ -45,7 +45,7 @@ MainMenu::MainMenu(QWidget *parent) : QWidget(parent) {
     buttonOptions = new QPushButton("Options", this);
 
     connect(buttonPlay, &QPushButton::clicked, this, &MainMenu::startGame);
-    connect(buttonQuit, &QPushButton::clicked, this, &QWidget::close);
+    connect(buttonQuit, &QPushButton::clicked, this, &MainMenu::quit);
     connect(buttonLevels, &QPushButton::clicked, this, &MainMenu::openLevels);
     connect(buttonHowTo, &QPushButton::clicked, this, &MainMenu::openHowTo);
     connect(buttonOptions, &QPushButton::clicked, this, &MainMenu::openOptions);

@@ -17,6 +17,7 @@ signals:
     void openLevels();
     void openHowTo();
     void openOptions();
+    void quit();
 private:
     QPushButton *buttonPlay;
     QPushButton *buttonLevels;

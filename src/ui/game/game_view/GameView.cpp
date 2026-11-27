@@ -1,10 +1,10 @@
 #include <iostream>
 #include <QKeyEvent>
 
-#include "ui/game/GameWidget.h"
+#include "GameView.h"
 #include "core/game/Game.h"
 
-GameWidget::GameWidget(QWidget* parent) : QGraphicsView(parent){
+GameView::GameView(QWidget* parent) : QGraphicsView(parent){
     game = new Game();
 
     pressedKeys = QSet<int>();
@@ -15,11 +15,6 @@ GameWidget::GameWidget(QWidget* parent) : QGraphicsView(parent){
 
     scene = new QGraphicsScene(this);
     this->setScene(scene);
-
-    rect = new QGraphicsRectItem(QRect(10,10,50,50));
-    rect->setBrush(Qt::blue);
-    rect->setPen(QPen(Qt::black));
-    scene->addItem(rect);
 
     for (const auto element : game->elements) {
         auto e = new ElementWidget(element);
@@ -33,70 +28,59 @@ GameWidget::GameWidget(QWidget* parent) : QGraphicsView(parent){
     }
 
     timer.setTimerType(Qt::TimerType::PreciseTimer);
-    connect(&timer, &QTimer::timeout, this, &GameWidget::tick);
+    connect(&timer, &QTimer::timeout, this, &GameView::tick);
     timer.start(targetFrameTime);
 }
 
-void GameWidget::keyPressEvent(QKeyEvent *e) {
+void GameView::keyPressEvent(QKeyEvent *e) {
     if(!e->isAutoRepeat()){
         pressedKeys.insert(e->key());
     }
     QGraphicsView::keyPressEvent(e);
 }
 
-void GameWidget::keyReleaseEvent(QKeyEvent *e) {
+void GameView::keyReleaseEvent(QKeyEvent *e) {
     if(!e->isAutoRepeat() && pressedKeys.contains(e->key())){
         pressedKeys.remove(e->key());
     }
     QGraphicsView::keyReleaseEvent(e);
 }
 
-void GameWidget::mousePressEvent(QMouseEvent *e) {
+void GameView::mousePressEvent(QMouseEvent *e) {
     // std::cout << "mouse press" << std::endl;
 }
 
-void GameWidget::resizeEvent(QResizeEvent *e) {
+void GameView::resizeEvent(QResizeEvent *e) {
     // std::cout << "resize event" << std::endl;
 }
 
-void GameWidget::focusOutEvent(QFocusEvent *e) {
+void GameView::focusOutEvent(QFocusEvent *e) {
     // std::cout << "focus out" << std::endl;
 }
 
-void GameWidget::tick(){
+void GameView::tick(){
     //input
-    for(const auto& key : pressedKeys){
-        float speed = 0.3;
-        if(key==Qt::Key_W){
-            game->players[0]->setVelocity(0,speed);
-        }
-        if(key==Qt::Key_A){
-            game->players[0]->setVelocity(-speed,0);
-        }
-        if(key==Qt::Key_D){
-            game->players[0]->setVelocity(speed,0);
-        }
-        // if(key==Qt::Key_S){
-        //     rect->moveBy(0,2);
-        // }
+    game->players[0]->inputState.up = pressedKeys.contains(Qt::Key_W);
+    game->players[0]->inputState.left = pressedKeys.contains(Qt::Key_A);
+    game->players[0]->inputState.right = pressedKeys.contains(Qt::Key_D);
 
-        if(key==Qt::Key_Up)std::cout<<"player 2 up" << std::endl;
-        if(key==Qt::Key_Left)std::cout<<"player 2 left" << std::endl;
-        if(key==Qt::Key_Right)std::cout<<"player 2 right" << std::endl;
-    }
-
+    game->players[1]->inputState.up = pressedKeys.contains(Qt::Key_Up);
+    game->players[1]->inputState.left = pressedKeys.contains(Qt::Key_Left);
+    game->players[1]->inputState.right = pressedKeys.contains(Qt::Key_Right);
 
     // update
     accumulator += targetFrameTime;
     frames++;
     game->update();
-    float x = game->elements.back()->getX();
+
+    FrameData data{};
+    data.currentFrame = frames;
 
     //draw
     for(auto e : elementWidgets) {
-        e->sync();
+        e->sync(data);
     }
     for(auto e : playerWidgets) {
-        e->sync();
+        e->sync(data);
     }
 }

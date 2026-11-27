@@ -24,3 +24,7 @@ Ground::Ground(b2World* world,float x, float y, float width, float height) : Ele
     this->body = world->CreateBody(&bd);
     body->CreateFixture(&fd);
 }
+
+eElementType Ground::getType() {
+    return eElementType::Ground;
+}
