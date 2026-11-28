@@ -11,6 +11,8 @@
 #include<QDebug>
 #include<QPainter>
 #include<algorithm>
+#include<QTimer>
+
 
 using namespace std;
 
@@ -41,6 +43,7 @@ MainMenu::MainMenu(QWidget *parent) : QWidget(parent) {
     dirt = QPixmap(":/Tiles/block-bottom-center.png");
     dogSheet = QPixmap(":/Characters/Karakter1.png");
 
+    setupTailAnimation();
 
     titleLabel = new QLabel("PAWS & CLAWS", this);
     titleLabel->setObjectName("titleLabel");
@@ -193,4 +196,42 @@ void MainMenu:: drawDog(QPainter& painter, int groundY){
     painter.drawPixmap(x,y, size, size, dogSheet, srcX, srcY, frameSize, frameSize);
 
 }
+void MainMenu:: setupTailAnimation(){
+    tailTimer = new QTimer(this);
+    bool ok = connect(tailTimer, &QTimer::timeout, this, [this, ok](){
+
+        if(isPaused){
+            isPaused = false;
+            tailWagsLeft = 5;
+            tailWagPosition = 0;
+            update();
+            tailTimer->start(130);
+            return;
+        }
+
+        tailWagPosition = (tailWagPosition + 1) % static_cast<int>(tailFramesSteps.size());
+        update();
+
+        --tailWagsLeft;
+        if(tailWagsLeft <= 0){
+            tailWagPosition = 0;
+            isPaused = true;
+            update();
+            tailTimer->start(2000);
+        }
+
+    });
+    qDebug() << "connect ok:" << ok << "isActive:" << tailTimer->isActive();
+    tailWagPosition = 0;
+    isPaused = false;
+    tailWagsLeft = 5;
+    tailTimer->start(130);
+}
+
+
+
+
+
+
+
 
