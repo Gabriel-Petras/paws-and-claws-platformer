@@ -198,7 +198,7 @@ void MainMenu:: drawDog(QPainter& painter, int groundY){
 }
 void MainMenu:: setupTailAnimation(){
     tailTimer = new QTimer(this);
-    bool ok = connect(tailTimer, &QTimer::timeout, this, [this, ok](){
+    connect(tailTimer, &QTimer::timeout, this, [this](){
 
         if(isPaused){
             isPaused = false;
@@ -221,7 +221,6 @@ void MainMenu:: setupTailAnimation(){
         }
 
     });
-    qDebug() << "connect ok:" << ok << "isActive:" << tailTimer->isActive();
     tailWagPosition = 0;
     isPaused = false;
     tailWagsLeft = 5;
