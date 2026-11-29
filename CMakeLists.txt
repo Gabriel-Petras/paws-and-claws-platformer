@@ -42,6 +42,10 @@ set(PROJECT_SOURCES
 		src/core/element/eElementType.h
 		src/core/asset/eAsset.h
 
+        ## Level selection
+        src/ui/level_select/LevelSelectWidget.h
+        src/ui/level_select/LevelSelectWidget.cpp
+
 		## Game world
 		src/core/game/Game.h
 		src/core/game/Game.cpp

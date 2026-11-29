@@ -8,6 +8,7 @@
 #include "ui/options/options.h"
 #include "ui/game/game_widget/GameWidget.h"
 #include "ui/main_menu/mainmenu.h"
+#include "ui/level_select/LevelSelectWidget.h"
 
 class RouterWidget : public QStackedWidget{
     Q_OBJECT
@@ -18,6 +19,7 @@ public:
     GameWidget *gameWidget;
     MainMenu *mainMenu;
     OptionsWidget *optionsWidget;
+    LevelSelectWidget *levelSelectWidget;
     QMediaPlayer *bgMusic;
     QAudioOutput *audioOutput;
 };
