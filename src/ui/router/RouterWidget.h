@@ -3,6 +3,9 @@
 
 #include <QWidget>
 #include <QStackedWidget>
+#include <QMediaPlayer>
+#include <QAudioOutput>
+#include "ui/options/options.h"
 #include "ui/game/game_widget/GameWidget.h"
 #include "ui/main_menu/mainmenu.h"
 
@@ -14,6 +17,9 @@ public:
     RouterWidget();
     GameWidget *gameWidget;
     MainMenu *mainMenu;
+    OptionsWidget *optionsWidget;
+    QMediaPlayer *bgMusic;
+    QAudioOutput *audioOutput;
 };
 
 #endif
