@@ -1,0 +1,169 @@
+@startuml sequence-diagram
+' ============================================================================
+' Paws & Claws Platformer - inicijalni dijagram sekvence
+'
+' Dva tipa korisnika:
+'   1. Level Designer - pravi nivoe (editor + serijalizacija)   [planirano]
+'   2. Player         - igra nivoe (menu -> game loop -> fizika)
+'
+' Deo u okviru "Planirano" još ne postoji u kodu; ostalo je izvedeno iz
+' src/core i src/ui (stanje na dan 2026-11-29).
+' ============================================================================
+
+autonumber
+hide footbox
+skinparam shadowing false
+skinparam maxMessageSize 150
+skinparam ParticipantPadding 8
+skinparam BoxPadding 6
+skinparam sequenceMessageAlign left
+skinparam defaultFontName "Verdana"
+skinparam defaultFontSize 11
+
+title Paws & Claws Platformer — dijagram sekvence (inicijalna verzija)
+
+actor "Level Designer" as LD
+actor "Player" as P
+
+box "UI (Qt)" #F4F6FB
+participant "MainWindow" as MW
+participant "RouterWidget" as Router
+participant "MainMenu" as Menu
+participant "GameWidget" as GW
+participant "GameView" as GV
+participant "ElementWidget" as EW
+end box
+
+box "Core" #F3FBF3
+participant "Game" as Game
+participant "b2World" as Physics
+participant "GameWorldContactListener" as CL
+participant "Level" as Level
+participant "LevelLayer" as Layer
+participant "Element\n(Block/Ground/Player)" as Elem
+end box
+
+box "Planirano (još ne postoji)" #FFF6F0
+participant "LevelEditor" as Editor
+database "level fajl" as File
+end box
+
+' ===========================================================================
+== 1. Level Designer — pravljenje nivoa ==
+' ===========================================================================
+
+LD -> MW : pokrene aplikaciju
+MW -> Router : new RouterWidget()
+Router -> GW : new GameWidget()
+Router -> Menu : new MainMenu()
+Router -> Router : setCurrentWidget(mainMenu)
+note right of Router
+  GameWidget i MainMenu se konstruišu odmah,
+  na startu se prikazuje MainMenu.
+end note
+
+LD -> Menu : klik na "Levels"
+Menu --> Router : signal openLevels()
+note over Router
+  Signal postoji u MainMenu, ali u RouterWidget-u
+  još nije povezan (TODO).
+end note
+
+LD -> Editor : otvori editor (planirano)
+activate Editor
+
+Editor -> Level : new Level(width, height, layers)
+Editor -> Layer : new BlockLevelLayer()\nnew ObjectLevelLayer()\nnew DecorationLevelLayer()
+Editor -> Level : layers.push_back(layer)
+
+loop za svaki element koji dizajner postavi
+  LD -> Editor : postavi blok / hazard / igrača / dekoraciju
+  Editor -> Elem : new Block / Ground / Hazard / Player(...)
+  Editor -> Layer : dodaj element u odgovarajući sloj
+end
+
+LD -> Editor : sačuvaj nivo
+Editor -> File : serijalizuj Level (format TBD)
+File --> Editor : potvrda
+deactivate Editor
+
+note over Elem, File
+  Element konstruktori traže b2World*.
+  Editor će morati ili da napravi privremeni b2World
+  ili da odvoji model nivoa od fizike.
+end note
+
+' ===========================================================================
+== 2. Player — igranje nivoa ==
+' ===========================================================================
+
+P -> Menu : klik na "Play"
+Menu --> Router : signal startGame()
+Router -> Router : setCurrentWidget(gameWidget)
+Router -> GW : show()
+
+GW -> GV : new GameView()   (u konstruktoru GameWidget-a)
+activate GV
+
+GV -> Game : new Game()
+activate Game
+Game -> Physics : new b2World(gravity = (0, -10))
+Game -> CL : SetContactListener(new GameWorldContactListener())
+Game -> Elem : new Ground(...) x4   — zidovi sveta
+Game -> Elem : new Block(...) x3
+Game -> Elem : new Player(world, 1, 1)\nnew Player(world, 2, 1)
+deactivate Game
+
+note right of Game
+  Trenutno: svet je hardkodovan u Game::Game(),
+  Level* je nullptr i ne učitava se.
+  Planirano: Game::loadLevel(file).
+end note
+
+GV -> EW : new ElementWidget(e)\nza svaki element i igrača
+GV -> GV : connect(timeout, tick)\ntimer.start(16 ms)
+
+loop svakih ~16 ms — QTimer::timeout → GameView::tick()
+  P -> GV : keyPressEvent / keyReleaseEvent
+  GV -> GV : pressedKeys.insert(key) / remove(key)
+  note right of GV
+    Qt događaji stižu asinhrono;
+    tick() čita trenutno stanje skupa.
+  end note
+
+  GV -> Game : players[0]->inputState = W / A / D
+  GV -> Game : players[1]->inputState = ↑ / ← / →
+  GV -> Game : update()
+  activate Game
+
+  Game -> Elem : getVelocity() — za svakog igrača
+  Game -> Elem : setVelocity(...) — ubrzanje 0.5,\nmax brzina 2, skok 2
+  Game -> Physics : Step(1/60, 10, 10)
+
+  Physics -> CL : BeginContact(contact)
+  CL -> Elem : canJump = true   (učesnik je Player)
+  note right of CL
+    Svaki kontakt sa Player-om postavlja
+    canJump = true; nema provere da je Ground.
+  end note
+
+  deactivate Game
+
+  GV -> EW : sync(FrameData{currentFrame})
+  EW -> Elem : getX() / getY() / getWidth()\n/ getHeight() / getAngle()
+  EW -> EW : setPos() / setTransform()\n(world → pikseli ×100, y osa obrnuta)
+end
+
+alt oba igrača na vratima i svi poeni sakupljeni (planirano)
+  Game --> GV : emit gameOver()
+  GV --> GW : prikaz rezultata / povratak u meni
+end
+
+P -> GW : klik na "Menu" (planirano)
+GW --> Router : povratak na MainMenu (planirano)
+note over Router
+  RouterWidget trenutno povezuje samo
+  startGame i quit signale.
+end note
+
+@enduml

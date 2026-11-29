@@ -182,7 +182,8 @@ void MainMenu:: drawDog(QPainter& painter, int groundY){
         return;
 
     const int frameSize = dogSheet.width() /4;
-    const int index = tailFrames[tailFramesSteps[tailWagsLeft]];
+    // const int index = tailFrames[tailFramesSteps[tailWagsLeft]];
+    const int index = 0;
 
     const int srcX = (index % 4) * frameSize;
     const int srcY = (index / 4) * frameSize;
