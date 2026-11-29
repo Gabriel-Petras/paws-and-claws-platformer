@@ -1,6 +1,7 @@
 #include "ui/main_menu/mainmenu.h"
 #include "game/game_view/GameView.h"
 #include "ui/main_window/MainWindow.h"
+#include "ui/options/options.h"
 #include <QApplication>
 
 #include<QFontDatabase>
