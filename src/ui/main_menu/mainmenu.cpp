@@ -13,6 +13,8 @@
 #include<algorithm>
 #include<QTimer>
 
+#include "ui/asset_library/AssetLibrary.h"
+
 
 using namespace std;
 
@@ -39,9 +41,9 @@ MainMenu::MainMenu(QWidget *parent) : QWidget(parent) {
 
 
     sheet = QPixmap(":/Clouds/Oblaci1.png");
-    ground = QPixmap(":/Tiles/block-top-center.png");
-    dirt = QPixmap(":/Tiles/block-bottom-center.png");
-    dogSheet = QPixmap(":/Characters/Karakter1.png");
+    ground = AssetLibrary::getAsset(eAsset::GrassTopCenter);
+    dirt = AssetLibrary::getAsset(eAsset::DirtBottomCenter);
+    dogSheet = AssetLibrary::getAsset(eAsset::CharactersKarakter1);
 
     setupTailAnimation();
 
