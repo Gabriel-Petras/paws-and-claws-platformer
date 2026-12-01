@@ -3,9 +3,9 @@
 
 enum class eLevelLayerType {
     NotSet,
-    BlockLayer,
     DecorationLayer,
-    LevelLayer,
+    GroundLayer,
+    ObjectLayer,
 };
 
 #endif //PAWS_AND_CLAWS_PLATFORMER_ELEVELLAYERTYPE_H

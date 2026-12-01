@@ -5,6 +5,7 @@
 
 #include "core/element/block/Block.h"
 #include "core/element/ground/Ground.h"
+#include "core/level/layer/ground_layer/GroundLevelLayer.h"
 #include "game_world/GameWorldContactListener.h"
 
 Game::Game(){
@@ -66,4 +67,39 @@ void Game::update(){
     }
 
     world->Step(1.0/60.0, 10, 10);
+}
+
+void Game::loadLevel(Level *level) {
+    this->level = level;
+}
+
+void Game::restartLevel() {
+    auto count = world->GetBodyCount();
+    auto bodies = world->GetBodyList();
+
+    for (int i = 0; i < count; i++) {
+        world->DestroyBody(bodies + i);
+    }
+
+    float squareSize = 0.1f;
+
+    for (auto layer : level->layers) {
+        if (layer->getType()==eLevelLayerType::GroundLayer) {
+            auto groundLayer = (GroundLevelLayer*) layer;
+
+            for (int i=0;i<level->getWidth();i++) {
+                for (int j=0;j<level->getHeight();j++) {
+                    if (groundLayer->grid[i][j]!=eGroundLevelLayer::Air) {
+                        elements.push_back(new Ground(
+                            world,          // world
+                            i*squareSize,   // x
+                            j*squareSize,   // y
+                            squareSize,     // width
+                            squareSize      // height
+                        ));
+                    }
+                }
+            }
+        }
+    }
 }
