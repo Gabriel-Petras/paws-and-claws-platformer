@@ -18,9 +18,6 @@ Game::Game(){
 
     level = nullptr;
 
-    players = std::vector<Player*>();
-    elements = std::vector<Element*>();
-
     elements.push_back(new Ground(world, (float)worldWidth/2,  (float)0,               (float)worldWidth,  (float)wallSize));
     elements.push_back(new Ground(world, (float)worldWidth/2,  (float)worldHeight,     (float)worldWidth,  (float)wallSize));
     elements.push_back(new Ground(world, (float)0,             (float)worldHeight/2,   (float)wallSize,    (float)worldHeight));
@@ -74,12 +71,24 @@ void Game::loadLevel(Level *level) {
 }
 
 void Game::restartLevel() {
-    auto count = world->GetBodyCount();
-    auto bodies = world->GetBodyList();
+    auto body = world->GetBodyList();
 
-    for (int i = 0; i < count; i++) {
-        world->DestroyBody(bodies + i);
+    while (body!=nullptr) {
+        auto next = body->GetNext();
+        world->DestroyBody(body);
+        body = next;
     }
+
+    for (const auto & player : players) {
+        delete player;
+    }
+
+    for (const auto & element : elements) {
+        delete element;
+    }
+
+    players.resize(0);
+    elements.resize(0);
 
     float squareSize = 0.1f;
 
@@ -92,8 +101,8 @@ void Game::restartLevel() {
                     if (groundLayer->grid[i][j]!=eGroundLevelLayer::Air) {
                         elements.push_back(new Ground(
                             world,          // world
-                            i*squareSize,   // x
-                            j*squareSize,   // y
+                            (float)i*squareSize,   // x
+                            (float)j*squareSize,   // y
                             squareSize,     // width
                             squareSize      // height
                         ));
@@ -102,4 +111,7 @@ void Game::restartLevel() {
             }
         }
     }
+
+    players.push_back(new Player(world, 10*squareSize,10*squareSize));
+    players.push_back(new Player(world, 30*squareSize, 10*squareSize));
 }

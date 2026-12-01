@@ -1,11 +1,31 @@
 #include <iostream>
 #include <QKeyEvent>
+#include <QList>
+#include <QString>
 
 #include "GameView.h"
 #include "core/game/Game.h"
+#include "core/level/layer/ground_layer/GroundLevelLayer.h"
 
 GameView::GameView(QWidget* parent) : QGraphicsView(parent){
     game = new Game();
+    int width = 40, height = 30;
+    GroundLevelLayer *layer = new GroundLevelLayer();
+
+    layer->grid.resize(width);
+    for (auto& column : layer->grid) {
+        column.resize(height, eGroundLevelLayer::Air);
+    }
+
+    for (int i = 0; i<width;i++) {
+        layer->grid[i][0] = eGroundLevelLayer::Dirt;
+        layer->grid[i][height-1] = eGroundLevelLayer::Dirt;
+    }
+
+    Level *level = new Level(std::vector<LevelLayer*>{layer});
+
+    game->loadLevel(level);
+    game->restartLevel();
 
     pressedKeys = QSet<int>();
     accumulator = 0.0;

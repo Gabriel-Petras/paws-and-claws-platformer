@@ -7,8 +7,8 @@
 #include <box2d/b2_world.h>
 
 Player::Player(b2World* world, float x, float y) : Element(world) {
-    width = 0.5f;
-    height = 0.5f;
+    width = 0.1f;
+    height = 0.2f;
 
     b2BodyDef bd;
     bd.userData.pointer = reinterpret_cast<uintptr_t>(this);
