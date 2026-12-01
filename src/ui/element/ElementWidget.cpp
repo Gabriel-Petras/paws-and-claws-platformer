@@ -12,10 +12,10 @@ ElementWidget::ElementWidget(Element* element) {
    this->element = element;
    QPixmap pixmap;
    switch (element->getType()) {
-      case eElementType::Block:  pixmap = AssetLibrary::getAsset(eAsset::Block);        break;
-      case eElementType::Ground: pixmap = AssetLibrary::getAsset(eAsset::BlockCenter1); break;
-      case eElementType::Player: pixmap = AssetLibrary::getAsset(eAsset::Block);        break;
-      default:                   pixmap = AssetLibrary::getAsset(eAsset::Block);        break;
+      case eElementType::Block:  pixmap = AssetLibrary::getAsset(eAsset::Dirt);        break;
+      case eElementType::Ground: pixmap = AssetLibrary::getAsset(eAsset::DirtCenter1); break;
+      case eElementType::Player: pixmap = AssetLibrary::getAsset(eAsset::Dirt);        break;
+      default:                   pixmap = AssetLibrary::getAsset(eAsset::Dirt);        break;
    }
 
    setPixmap(pixmap);
