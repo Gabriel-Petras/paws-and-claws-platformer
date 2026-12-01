@@ -5,7 +5,7 @@
 
 #include "core/element/Element.h"
 #include "ui/asset_library/AssetLibrary.h"
-#include "core/asset/eAsset.h"
+#include "ui/asset_library/eAsset.h"
 #include "ui/game/game_view/GameView.h"
 
 ElementWidget::ElementWidget(Element* element) {

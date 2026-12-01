@@ -40,7 +40,7 @@ set(PROJECT_SOURCES
 		src/core/element/ground/Ground.cpp
 
 		src/core/element/eElementType.h
-		src/core/asset/eAsset.h
+		src/ui/asset_library/eAsset.h
 
 		## Game world
 		src/core/game/Game.h

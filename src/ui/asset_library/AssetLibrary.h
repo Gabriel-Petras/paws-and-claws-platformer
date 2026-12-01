@@ -8,12 +8,12 @@
 
 #include "QMap"
 #include "QPixmap"
-#include "core/asset/eAsset.h"
+#include "eAsset.h"
 
 class AssetLibrary {
 private:
     const inline static QMap<eAsset, QString> eAssetToQPixmap = QMap<eAsset, QString>{
-        { eAsset::NotSet,              QString(":/Tiles/block.png")},
+        { eAsset::CharactersKarakter1, QString(":/Characters/Karakter1.png")},
 
         { eAsset::Block,               QString(":/Tiles/block.png")},
         { eAsset::BlockBottomCenter,   QString(":/Tiles/block-bottom-center.png")},

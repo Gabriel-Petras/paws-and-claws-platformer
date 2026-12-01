@@ -7,6 +7,9 @@
 enum class eAsset {
     NotSet = 0,
 
+    // Characters
+    CharactersKarakter1,
+
     // Tiles
     Block,
     BlockBottomCenter,
