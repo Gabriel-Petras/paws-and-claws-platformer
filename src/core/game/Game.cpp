@@ -90,7 +90,7 @@ void Game::restartLevel() {
     players.resize(0);
     elements.resize(0);
 
-    float squareSize = 0.1f;
+    float squareSize = Game::TILE_SIZE;
 
     for (auto layer : level->layers) {
         if (layer->getType()==eLevelLayerType::GroundLayer) {

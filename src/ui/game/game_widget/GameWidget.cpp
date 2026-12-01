@@ -29,6 +29,11 @@ GameWidget::GameWidget() {
 
    grid->addWidget(rowWidget,0,0,Qt::AlignTop);
    grid->addWidget(gameView,0,0);
+   grid->setSpacing(0);
+   grid->setContentsMargins(0, 0, 0, 0);
+   // grid->set(0);
+
+
    rowWidget->raise();
 
    setLayout(grid);

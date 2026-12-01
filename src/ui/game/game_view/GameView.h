@@ -16,7 +16,13 @@
 class GameView : public QGraphicsView {
     Q_OBJECT
 public:
-    explicit GameView(QWidget *parent = nullptr);
+    static constexpr int WORLD_TO_PIXELS = 100;
+
+    static float worldToPixels(float value) {
+       return WORLD_TO_PIXELS * value;
+    }
+
+    GameView(QWidget *parent = nullptr);
 
 protected:
     void keyPressEvent(QKeyEvent *e) override;
@@ -42,6 +48,7 @@ private:
     QList<ElementWidget*> playerWidgets;
 
     void tick();
+    void fitLevel();
 
 signals:
     void gameOver();

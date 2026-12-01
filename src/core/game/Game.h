@@ -8,7 +8,10 @@
 #include "core/level/Level.h"
 
 class Game {
+
 public:
+    static constexpr float TILE_SIZE = 0.1f;
+
     std::vector<Element*> elements;
     std::vector<Player*> players;
     b2World *world;

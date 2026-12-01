@@ -6,12 +6,7 @@
 #include "core/element/Element.h"
 #include "ui/asset_library/AssetLibrary.h"
 #include "core/asset/eAsset.h"
-
-float worldToPixels = 100;
-
-float worldToScene(float value) {
-   return worldToPixels * value;
-}
+#include "ui/game/game_view/GameView.h"
 
 ElementWidget::ElementWidget(Element* element) {
    this->element = element;
@@ -28,10 +23,26 @@ ElementWidget::ElementWidget(Element* element) {
 }
 
 void ElementWidget::sync(FrameData frameData) {
-   const qreal x        = worldToScene(element->getX());
-   const qreal y        = -worldToScene(element->getY());
-   const qreal width    = worldToScene(element->getWidth());
-   const qreal height   = worldToScene(element->getHeight());
+   const qreal x        = GameView::worldToPixels(element->getX());
+   const qreal y        = -GameView::worldToPixels(element->getY());
+   const qreal width    = GameView::worldToPixels(element->getWidth());
+   const qreal height   = GameView::worldToPixels(element->getHeight());
+   const qreal angle     = -qRadiansToDegrees(element->getAngle());
+
+   const auto& pixmap = this->pixmap();
+   QTransform t;
+   t.rotate(angle);
+   t.scale(width / pixmap.width(), height / pixmap.height());
+
+   this->setTransform(t);
+   this->setPos(x,y);
+}
+
+void ElementWidget::sync() {
+   const qreal x        = GameView::worldToPixels(element->getX());
+   const qreal y        = -GameView::worldToPixels(element->getY());
+   const qreal width    = GameView::worldToPixels(element->getWidth());
+   const qreal height   = GameView::worldToPixels(element->getHeight());
    const qreal angle     = -qRadiansToDegrees(element->getAngle());
 
    const auto& pixmap = this->pixmap();
