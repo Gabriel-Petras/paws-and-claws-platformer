@@ -8,6 +8,16 @@ enum class eAsset {
     NotSet = 0,
 
     // Characters
+    CharactersCharacter1sprite1,
+    CharactersCharacter1sprite2,
+    CharactersCharacter2sprite1,
+    CharactersCharacter2sprite2,
+    CharactersCharacter3sprite1,
+    CharactersCharacter3sprite2,
+    CharactersCharacter4sprite1,
+    CharactersCharacter4sprite2,
+    CharactersCharacter5sprite1,
+    CharactersCharacter5sprite2,
     CharactersKarakter1,
 
     // Tiles

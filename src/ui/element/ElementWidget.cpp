@@ -14,7 +14,7 @@ ElementWidget::ElementWidget(Element* element) {
    switch (element->getType()) {
       case eElementType::Block:  pixmap = AssetLibrary::getAsset(eAsset::Dirt);        break;
       case eElementType::Ground: pixmap = AssetLibrary::getAsset(eAsset::DirtCenter1); break;
-      case eElementType::Player: pixmap = AssetLibrary::getAsset(eAsset::Dirt);        break;
+      case eElementType::Player: pixmap = AssetLibrary::getAsset(eAsset::CharactersCharacter1sprite1);        break;
       default:                   pixmap = AssetLibrary::getAsset(eAsset::Dirt);        break;
    }
 

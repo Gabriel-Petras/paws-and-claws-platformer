@@ -1,5 +1,15 @@
 <RCC>
   <qresource prefix="/">
+    <file alias="Characters/character1sprite1.png">../Resources/Characters/character1sprite1.png</file>
+    <file alias="Characters/character1sprite2.png">../Resources/Characters/character1sprite2.png</file>
+    <file alias="Characters/character2sprite1.png">../Resources/Characters/character2sprite1.png</file>
+    <file alias="Characters/character2sprite2.png">../Resources/Characters/character2sprite2.png</file>
+    <file alias="Characters/character3sprite1.png">../Resources/Characters/character3sprite1.png</file>
+    <file alias="Characters/character3sprite2.png">../Resources/Characters/character3sprite2.png</file>
+    <file alias="Characters/character4sprite1.png">../Resources/Characters/character4sprite1.png</file>
+    <file alias="Characters/character4sprite2.png">../Resources/Characters/character4sprite2.png</file>
+    <file alias="Characters/character5sprite1.png">../Resources/Characters/character5sprite1.png</file>
+    <file alias="Characters/character5sprite2.png">../Resources/Characters/character5sprite2.png</file>
     <file alias="Characters/Karakter1.png">../Resources/Characters/Karakter1.png</file>
     <file alias="Clouds/Oblaci1.png">../Resources/Clouds/Oblaci1.png</file>
     <file alias="Clouds/Oblaci.png">../Resources/Clouds/Oblaci.png</file>
