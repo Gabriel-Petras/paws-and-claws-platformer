@@ -19,6 +19,7 @@ enum class eAsset {
     CharactersCharacter5sprite1,
     CharactersCharacter5sprite2,
     CharactersKarakter1,
+    CharactersKarakter2,
 
     // Tiles
     Dirt,

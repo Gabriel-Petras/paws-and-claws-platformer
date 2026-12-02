@@ -44,8 +44,10 @@ MainMenu::MainMenu(QWidget *parent) : QWidget(parent) {
     ground = AssetLibrary::getAsset(eAsset::GrassTopCenter);
     dirt = AssetLibrary::getAsset(eAsset::DirtBottomCenter);
     dogSheet = AssetLibrary::getAsset(eAsset::CharactersKarakter1);
+    catSheet = AssetLibrary::getAsset(eAsset::CharactersKarakter2);
 
     setupTailAnimation();
+    setupBlinkAnimation();
 
     titleLabel = new QLabel("PAWS & CLAWS", this);
     titleLabel->setObjectName("titleLabel");
@@ -143,6 +145,7 @@ void MainMenu::paintEvent(QPaintEvent* event) {
     QPainter painter(this);
     const int groundY = drawGround(painter);
     drawDog(painter, groundY);
+    drawCat(painter, groundY);
 
 }
 int MainMenu:: drawGround(QPainter& painter){
@@ -180,7 +183,7 @@ int MainMenu:: drawGround(QPainter& painter){
     return y;
 }
 void MainMenu:: drawDog(QPainter& painter, int groundY){
-    if (dogSheet.isNull() || dogSheet.width()<4 | dogSheet.height()<4)
+    if (dogSheet.isNull() || dogSheet.width()<4 || dogSheet.height()<4)
         return;
 
     const int frameSize = dogSheet.width() /4;
@@ -227,6 +230,59 @@ void MainMenu:: setupTailAnimation(){
     isPaused = false;
     tailWagsLeft = 5;
     tailTimer->start(130);
+}
+void MainMenu:: drawCat(QPainter& painter, int groundY){
+    if (catSheet.isNull() || catSheet.width()<=0 || catSheet.height() <=0)
+        return;
+    const int frameSize = catSheet.width()/4;
+    const int index = isCatPaused
+    ? blinkFrames[0]
+    : blinkFrames[blinkSteps[blinkPosition % static_cast<int>(blinkSteps.size())]];
+
+    const int srcX = (index %4) * frameSize;
+    const int srcY = (index /4) * frameSize;
+
+    const int scale = 4;
+    const int size = frameSize * scale;
+
+    const int dogSize = (dogSheet.width() > 0 ? (dogSheet.width() / 4) * scale : size);
+    const int gap = 16;
+    const int x = 80 + dogSize + gap;
+    const int yOffset = 12;
+    const int y = groundY - size + yOffset;
+
+    painter.drawPixmap(x,y, size, size, catSheet, srcX, srcY, frameSize, frameSize);
+}
+void MainMenu:: setupBlinkAnimation(){
+    blinkTimer = new QTimer(this);
+    connect( blinkTimer, &QTimer::timeout, this, [this](){
+        if(isCatPaused){
+            isCatPaused = false;
+            blinkPosition = false;
+            blinksLeft = 3;
+            update();
+            blinkTimer->start(150);
+            return;
+        }
+
+        blinkPosition = (blinkPosition + 1) % static_cast<int>(blinkSteps.size());
+        update();
+        --blinksLeft;
+
+        if(blinksLeft <= 0){
+            blinkPosition = 0;
+            isCatPaused = true;
+            update();
+            blinkTimer->start(2500);
+            return;
+        }
+
+    });
+
+    blinkPosition = 0;
+    blinksLeft = 0;
+    isCatPaused = true;
+    blinkTimer->start(2000);
 }
 
 

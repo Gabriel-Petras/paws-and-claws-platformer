@@ -24,6 +24,7 @@ private:
         { eAsset::CharactersCharacter5sprite1, QString(":/Characters/character5sprite1.png")},
         { eAsset::CharactersCharacter5sprite2, QString(":/Characters/character5sprite2.png")},
         { eAsset::CharactersKarakter1,         QString(":/Characters/Karakter1.png")},
+        { eAsset::CharactersKarakter2,         QString(":/Characters/Karakter2.png")},
 
         { eAsset::Dirt,                        QString(":/Tiles/dirt.png")},
         { eAsset::DirtBottomCenter,            QString(":/Tiles/dirt-bottom-center.png")},
