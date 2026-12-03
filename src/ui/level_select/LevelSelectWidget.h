@@ -14,6 +14,7 @@ public:
 signals:
     void backToMenu();
     void levelSelected(int levelNumber, bool isCustomMap);
+    void createLevelRequested();
 
 private:
     QPushButton *backButton;

@@ -45,6 +45,8 @@ set(PROJECT_SOURCES
         ## Level selection
         src/ui/level_select/LevelSelectWidget.h
         src/ui/level_select/LevelSelectWidget.cpp
+        src/ui/level_maker/LevelMakerWidget.h
+        src/ui/level_maker/LevelMakerWidget.cpp
 
 		## Game world
 		src/core/game/Game.h

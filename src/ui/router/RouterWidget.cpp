@@ -7,11 +7,13 @@ RouterWidget::RouterWidget() {
     mainMenu = new MainMenu();
     optionsWidget = new OptionsWidget();
     levelSelectWidget = new LevelSelectWidget();
+    levelMakerWidget = new LevelMakerWidget();
 
     addWidget(gameWidget);
     addWidget(mainMenu);
     addWidget(optionsWidget);
     addWidget(levelSelectWidget);
+    addWidget(levelMakerWidget);
 
     setCurrentWidget(mainMenu);
 
@@ -47,6 +49,14 @@ RouterWidget::RouterWidget() {
 
     connect(levelSelectWidget, &LevelSelectWidget::levelSelected, this, [this](int, bool) {
         setCurrentWidget(gameWidget);
+    });
+
+    connect(levelSelectWidget, &LevelSelectWidget::createLevelRequested, this, [this] {
+        setCurrentWidget(levelMakerWidget);
+    });
+
+    connect(levelMakerWidget, &LevelMakerWidget::backToLevels, this, [this] {
+        setCurrentWidget(levelSelectWidget);
     });
 
     connect(optionsWidget, &OptionsWidget::backClicked, this, [this]() {

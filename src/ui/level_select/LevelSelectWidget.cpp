@@ -15,8 +15,8 @@
 namespace {
 class LevelNodeButton : public QPushButton {
 public:
-    explicit LevelNodeButton(const QString &text, QWidget *parent)
-        : QPushButton(text, parent)
+    explicit LevelNodeButton(QWidget *parent)
+        : QPushButton(parent)
     {
         setStyleSheet(QString());
     }
@@ -36,10 +36,53 @@ protected:
         painter.setPen(QPen(QColor("#D9A441"), 5));
         painter.setBrush(QColor("#FFF4B8"));
         painter.drawPolygon(points, 4);
+    }
+};
+
+class NewLevelButton : public QPushButton {
+public:
+    explicit NewLevelButton(QWidget *parent)
+        : QPushButton(parent)
+    {
+        setProperty("levelTile", true);
+        setFixedSize(112, 112);
+        setAccessibleName("Create new custom level");
+        setCursor(Qt::PointingHandCursor);
+    }
+
+protected:
+    void paintEvent(QPaintEvent *) override {
+        QPainter painter(this);
+        painter.setRenderHint(QPainter::Antialiasing);
+
+        painter.setBrush(isDown() ? QColor("#FFE58A") : QColor("#FFF4B8"));
+        painter.setPen(QPen(QColor("#D9A441"), 4));
+        painter.drawRoundedRect(rect().adjusted(3, 3, -3, -3), 8, 8);
+        painter.setPen(QPen(isDown() ? QColor("#8E3E25") : QColor("#D9A441"), 7));
+        painter.drawLine(13, height() - 5, width() - 13, height() - 5);
+
+        constexpr int cellSize = 10;
+        const int gridWidth = cellSize * 5;
+        const int gridHeight = cellSize * 3;
+        const int gridLeft = (width() - gridWidth) / 2;
+        const int gridTop = 15;
+
+        painter.setPen(QPen(QColor("#B18A50"), 1));
+        painter.setBrush(QColor("#EAF7D8"));
+        for (int row = 0; row < 3; ++row) {
+            for (int column = 0; column < 5; ++column) {
+                painter.drawRect(gridLeft + column * cellSize,
+                                 gridTop + row * cellSize,
+                                 cellSize,
+                                 cellSize);
+            }
+        }
 
         painter.setPen(QColor("#4A250C"));
-        painter.setFont(QFont("Press Start 2P", 14));
-        painter.drawText(rect(), Qt::AlignCenter, text());
+        painter.setFont(QFont("Press Start 2P", 8));
+        painter.drawText(QRect(8, gridTop + gridHeight + 10, width() - 16, 24),
+                         Qt::AlignCenter,
+                         "NEW LEVEL");
     }
 };
 
@@ -51,9 +94,9 @@ public:
         setMinimumHeight(440);
 
         for (int level = 1; level <= 15; ++level) {
-            auto *button = new LevelNodeButton(QString::number(level), this);
+            auto *button = new LevelNodeButton(this);
             button->setProperty("levelNode", true);
-            button->setFixedSize(48, 48);
+            button->setFixedSize(60, 60);
             button->setAccessibleName(QString("Normal Map %1").arg(level));
             connect(button, &QPushButton::clicked, this, [selectLevel, level] {
                 selectLevel(level, false);
@@ -69,26 +112,30 @@ protected:
         positions.clear();
 
         const int centerX = width() / 2;
-        const int spacing = qMax(58, width() / 7);
+        const int horizontalSpacing = qMin(100, qMax(55, (centerX - 35) / 3));
+        const int verticalSpacing = (height() - 80) / 6;
+        const int bottomY = height() - 40;
+        const int branchY = bottomY - 3 * verticalSpacing;
 
-        positions.append(QPoint(centerX, 380));
-        positions.append(QPoint(centerX, 320));
-        positions.append(QPoint(centerX, 260));
-        positions.append(QPoint(centerX, 200));
-        positions.append(QPoint(centerX, 140));
-        positions.append(QPoint(centerX, 80));
+        positions.append(QPoint(centerX, bottomY));
+        positions.append(QPoint(centerX, bottomY - verticalSpacing));
+        positions.append(QPoint(centerX, bottomY - 2 * verticalSpacing));
+        positions.append(QPoint(centerX, branchY));
+        positions.append(QPoint(centerX, bottomY - 4 * verticalSpacing));
+        positions.append(QPoint(centerX, bottomY - 5 * verticalSpacing));
 
-        positions.append(QPoint(centerX - spacing, 200));
-        positions.append(QPoint(centerX - spacing * 2, 200));
-        positions.append(QPoint(centerX - spacing * 3, 200));
+        positions.append(QPoint(centerX - horizontalSpacing, branchY));
+        positions.append(QPoint(centerX - horizontalSpacing * 2, branchY));
+        positions.append(QPoint(centerX - horizontalSpacing * 3, branchY));
 
-        positions.append(QPoint(centerX + spacing, 200));
-        positions.append(QPoint(centerX + spacing * 2, 200));
-        positions.append(QPoint(centerX + spacing * 3, 200));
+        positions.append(QPoint(centerX + horizontalSpacing, branchY));
+        positions.append(QPoint(centerX + horizontalSpacing * 2, branchY));
+        positions.append(QPoint(centerX + horizontalSpacing * 3, branchY));
 
-        positions.append(QPoint(centerX - spacing, 140));
-        positions.append(QPoint(centerX + spacing, 140));
-        positions.append(QPoint(centerX, 30));
+        const int upperBranchY = bottomY - 4 * verticalSpacing;
+        positions.append(QPoint(centerX - horizontalSpacing, upperBranchY));
+        positions.append(QPoint(centerX + horizontalSpacing, upperBranchY));
+        positions.append(QPoint(centerX, bottomY - 6 * verticalSpacing));
 
         for (int i = 0; i < nodes.size(); ++i) {
             nodes[i]->move(positions[i].x() - nodes[i]->width() / 2,
@@ -110,12 +157,15 @@ protected:
             QPainterPath path(start);
             const qreal dx = end.x() - start.x();
             const qreal dy = end.y() - start.y();
-            const qreal bend = qMin(12.0, qMax(7.0, qSqrt(dx * dx + dy * dy) * 0.12)) * direction;
+            const qreal length = qSqrt(dx * dx + dy * dy);
+            const qreal bend = (qAbs(dx) > qAbs(dy) ? 24.0 : 14.0) * direction;
+            const qreal offsetX = -dy / length * bend;
+            const qreal offsetY = dx / length * bend;
 
-            path.cubicTo(start.x() + dx * 0.28 + bend,
-                         start.y() + dy * 0.28,
-                         start.x() + dx * 0.72 - bend,
-                         start.y() + dy * 0.72,
+            path.cubicTo(start.x() + dx * 0.28 + offsetX,
+                         start.y() + dy * 0.28 + offsetY,
+                         start.x() + dx * 0.72 + offsetX,
+                         start.y() + dy * 0.72 + offsetY,
                          end.x(), end.y());
             painter.drawPath(path);
         };
@@ -246,6 +296,13 @@ LevelSelectWidget::LevelSelectWidget(QWidget *parent)
                 emit levelSelected(level, isCustomMap);
             });
             grid->addWidget(button, (level - 1) / 3, (level - 1) % 3);
+        }
+
+        if (isCustomMap) {
+            auto *newLevelButton = new NewLevelButton(page);
+            connect(newLevelButton, &QPushButton::clicked,
+                    this, &LevelSelectWidget::createLevelRequested);
+            grid->addWidget(newLevelButton, 1, 0);
         }
 
         levelPages->addWidget(page);
