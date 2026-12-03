@@ -7,10 +7,11 @@
 
 class Level {
 public:
-    int width, height;
-    std::vector<LevelLayer> layers;
+    std::vector<LevelLayer*> layers;
 
-    Level(int width, int height, std::vector<LevelLayer> layers);
+    Level(std::vector<LevelLayer*> layers);
+    int getWidth();
+    int getHeight();
 };
 
 #endif

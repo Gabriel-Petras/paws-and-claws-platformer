@@ -6,9 +6,11 @@
 #include <box2d/b2_fixture.h>
 #include <box2d/b2_world.h>
 
+#include "core/game/Game.h"
+
 Player::Player(b2World* world, float x, float y) : Element(world) {
-    width = 0.5f;
-    height = 0.5f;
+    width = Game::TILE_SIZE*2;
+    height = Game::TILE_SIZE*2;
 
     b2BodyDef bd;
     bd.userData.pointer = reinterpret_cast<uintptr_t>(this);

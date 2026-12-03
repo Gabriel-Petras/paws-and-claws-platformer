@@ -1,5 +1,9 @@
-//
-// Created by uros on 11/26/26.
-//
-
 #include "ObjectLevelLayer.h"
+
+ObjectLevelLayer::ObjectLevelLayer() {
+
+}
+
+eLevelLayerType ObjectLevelLayer::getType() {
+    return eLevelLayerType::ObjectLayer;
+}

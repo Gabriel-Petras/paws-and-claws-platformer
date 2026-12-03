@@ -5,7 +5,10 @@
 
 class LevelLayer {
 public:
+
     LevelLayer();
+    virtual ~LevelLayer() = default;
+
     virtual eLevelLayerType getType();
 };
 

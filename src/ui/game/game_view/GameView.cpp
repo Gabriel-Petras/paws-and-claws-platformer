@@ -1,11 +1,42 @@
 #include <iostream>
 #include <QKeyEvent>
+#include <QList>
+#include <QString>
 
 #include "GameView.h"
 #include "core/game/Game.h"
+#include "core/level/layer/ground_layer/GroundLevelLayer.h"
 
 GameView::GameView(QWidget* parent) : QGraphicsView(parent){
+    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setDragMode(QGraphicsView::NoDrag);
+    setAlignment(Qt::AlignCenter);
+    setTransformationAnchor(QGraphicsView::NoAnchor);
+    setResizeAnchor(QGraphicsView::NoAnchor);
+
     game = new Game();
+    int width = 40, height = 30;
+    auto *layer = new GroundLevelLayer();
+
+    layer->grid.resize(width);
+    for (auto& column : layer->grid) {
+        column.resize(height, eGroundLevelLayer::Air);
+    }
+
+    for (int i = 0; i<width;i++) {
+        layer->grid[i][0] = eGroundLevelLayer::Dirt;
+        layer->grid[i][height-1] = eGroundLevelLayer::Dirt;
+    }
+    for (int j = 0; j<height;j++) {
+        layer->grid[0][j] = eGroundLevelLayer::Dirt;
+        layer->grid[width-1][j] = eGroundLevelLayer::Dirt;
+    }
+
+    auto *level = new Level(std::vector<LevelLayer*>{layer});
+
+    game->loadLevel(level);
+    game->restartLevel();
 
     pressedKeys = QSet<int>();
     accumulator = 0.0;
@@ -26,6 +57,25 @@ GameView::GameView(QWidget* parent) : QGraphicsView(parent){
         playerWidgets.append(e);
         scene->addItem(e);
     }
+
+    for (auto *widget : elementWidgets) {
+        widget->sync();
+    }
+    for (auto *widget : playerWidgets) {
+        widget->sync();
+    }
+
+    const qreal tilePixels = worldToPixels(Game::TILE_SIZE);
+    const qreal levelWidthPixels = game->level->getWidth() * tilePixels;
+    const qreal levelHeightPixels = game->level->getHeight() * tilePixels;
+    scene->setSceneRect(
+        -tilePixels / 2,
+        -levelHeightPixels + tilePixels / 2,
+        levelWidthPixels,
+        levelHeightPixels
+    );
+
+    fitLevel();
 
     timer.setTimerType(Qt::TimerType::PreciseTimer);
     connect(&timer, &QTimer::timeout, this, &GameView::tick);
@@ -51,7 +101,19 @@ void GameView::mousePressEvent(QMouseEvent *e) {
 }
 
 void GameView::resizeEvent(QResizeEvent *e) {
-    // std::cout << "resize event" << std::endl;
+    QGraphicsView::resizeEvent(e);
+    fitLevel();
+}
+
+void GameView::fitLevel() {
+    if (scene == nullptr || scene->sceneRect().isEmpty()) {
+        return;
+    }
+    if (viewport()->width() <= 0 || viewport()->height() <= 0) {
+        return;
+    }
+
+    fitInView(scene->sceneRect(), Qt::KeepAspectRatio);
 }
 
 void GameView::focusOutEvent(QFocusEvent *e) {
@@ -77,9 +139,6 @@ void GameView::tick(){
     data.currentFrame = frames;
 
     //draw
-    for(auto e : elementWidgets) {
-        e->sync(data);
-    }
     for(auto e : playerWidgets) {
         e->sync(data);
     }

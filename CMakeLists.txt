@@ -40,7 +40,7 @@ set(PROJECT_SOURCES
 		src/core/element/ground/Ground.cpp
 
 		src/core/element/eElementType.h
-		src/core/asset/eAsset.h
+		src/ui/asset_library/eAsset.h
 
         ## Level selection
         src/ui/level_select/LevelSelectWidget.h
@@ -83,11 +83,13 @@ set(PROJECT_SOURCES
 		src/core/level/layer/object_layer/ObjectLevelLayer.h
 		src/core/level/layer/decoration_layer/DecorationLevelLayer.cpp
 		src/core/level/layer/decoration_layer/DecorationLevelLayer.h
-		src/core/level/layer/block_layer/BlockLevelLayer.cpp
-		src/core/level/layer/block_layer/BlockLevelLayer.h
+		src/core/level/layer/ground_layer/GroundLevelLayer.cpp
+		src/core/level/layer/ground_layer/GroundLevelLayer.h
 		src/core/level/layer/eLevelLayerType.h
 		src/ui/options/options.cpp
 		src/ui/options/options.h
+		src/core/level/layer/ground_layer/eGroundLevelLayer.h
+		src/core/level/layer/object_layer/eObjectLevelLayer.h
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)

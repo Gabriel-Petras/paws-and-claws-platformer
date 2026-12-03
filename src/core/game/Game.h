@@ -8,19 +8,21 @@
 #include "core/level/Level.h"
 
 class Game {
+
 public:
+    static constexpr float TILE_SIZE = 0.1f;
+
     std::vector<Element*> elements;
     std::vector<Player*> players;
+    b2World *world;
+    Level *level;
 
     Game();
     ~Game();
 
     void update();
-
-private:
-    b2World *world;
-    Level *level;
-
+    void loadLevel(Level *level);
+    void restartLevel();
 };
 
 #endif

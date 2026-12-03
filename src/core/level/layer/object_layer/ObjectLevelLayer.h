@@ -1,16 +1,20 @@
-//
-// Created by uros on 11/26/26.
-//
+#ifndef OBJECT_LEVEL_LAYER_H
+#define OBJECT_LEVEL_LAYER_H
 
-#ifndef PAWS_AND_CLAWS_PLATFORMER_OBJECTLEVELLAYER_H
-#define PAWS_AND_CLAWS_PLATFORMER_OBJECTLEVELLAYER_H
+#include <vector>
+
+#include "eObjectLevelLayer.h"
 #include "core/level/layer/LevelLayer.h"
 
 
 class ObjectLevelLayer : public LevelLayer {
+
 public:
+    std::vector<std::vector<eObjectLevelLayer>> objects;
+
     ObjectLevelLayer();
+    eLevelLayerType getType() override;
 };
 
 
-#endif //PAWS_AND_CLAWS_PLATFORMER_OBJECTLEVELLAYER_H
+#endif

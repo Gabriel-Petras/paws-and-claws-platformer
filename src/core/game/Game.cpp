@@ -5,6 +5,7 @@
 
 #include "core/element/block/Block.h"
 #include "core/element/ground/Ground.h"
+#include "core/level/layer/ground_layer/GroundLevelLayer.h"
 #include "game_world/GameWorldContactListener.h"
 
 Game::Game(){
@@ -16,9 +17,6 @@ Game::Game(){
     world->SetAllowSleeping(false);
 
     level = nullptr;
-
-    players = std::vector<Player*>();
-    elements = std::vector<Element*>();
 
     elements.push_back(new Ground(world, (float)worldWidth/2,  (float)0,               (float)worldWidth,  (float)wallSize));
     elements.push_back(new Ground(world, (float)worldWidth/2,  (float)worldHeight,     (float)worldWidth,  (float)wallSize));
@@ -66,4 +64,54 @@ void Game::update(){
     }
 
     world->Step(1.0/60.0, 10, 10);
+}
+
+void Game::loadLevel(Level *level) {
+    this->level = level;
+}
+
+void Game::restartLevel() {
+    auto body = world->GetBodyList();
+
+    while (body!=nullptr) {
+        auto next = body->GetNext();
+        world->DestroyBody(body);
+        body = next;
+    }
+
+    for (const auto & player : players) {
+        delete player;
+    }
+
+    for (const auto & element : elements) {
+        delete element;
+    }
+
+    players.resize(0);
+    elements.resize(0);
+
+    float squareSize = Game::TILE_SIZE;
+
+    for (auto layer : level->layers) {
+        if (layer->getType()==eLevelLayerType::GroundLayer) {
+            auto groundLayer = (GroundLevelLayer*) layer;
+
+            for (int i=0;i<level->getWidth();i++) {
+                for (int j=0;j<level->getHeight();j++) {
+                    if (groundLayer->grid[i][j]!=eGroundLevelLayer::Air) {
+                        elements.push_back(new Ground(
+                            world,          // world
+                            (float)i*squareSize,   // x
+                            (float)j*squareSize,   // y
+                            squareSize,     // width
+                            squareSize      // height
+                        ));
+                    }
+                }
+            }
+        }
+    }
+
+    players.push_back(new Player(world, 10*squareSize,10*squareSize));
+    players.push_back(new Player(world, 30*squareSize, 10*squareSize));
 }

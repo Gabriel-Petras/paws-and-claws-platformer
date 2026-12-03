@@ -1,38 +1,49 @@
 #!/usr/bin/env python3
-"""Regenerate the Qt asset metadata from the contents of ``Resources/``.
+"""Regenerate the Qt metadata from the contents of ``Resources/``.
 
 ``Resources/`` is the single source of truth. This script scans it and rewrites
-the three generated files:
+the generated files:
 
     Res/assets.qrc                            Qt resource list
-    src/core/asset/eAsset.h                   ``enum class eAsset``
-    src/ui/asset_library/AssetLibrary.h       ``eAsset`` -> ``QPixmap`` map
+    src/ui/asset_library/eAsset.h             ``enum class eAsset``
+    src/ui/asset_library/AssetLibrary.h       ``eAsset`` -> resource path map
+    src/ui/asset_library/eStyle.h             ``enum class eStyle``
+    src/ui/asset_library/StyleLibrary.h       ``eStyle`` -> resource path map
+    src/ui/asset_library/eSound.h             ``enum class eSound``
+    src/ui/asset_library/SoundLibrary.h       ``eSound`` -> resource path map
+    src/ui/asset_library/eFont.h              ``enum class eFont``
+    src/ui/asset_library/FontLibrary.h        ``eFont`` -> resource path map
+
+Image assets come from ``Resources/Backgrounds``, ``Resources/Characters`` and
+``Resources/Tiles``. Styles come from ``Resources/Styles``, sounds from
+``Resources/Music`` (plus audio files directly in ``Resources/``) and fonts from
+``Resources/Fonts``.
+
+Auto-generated sprite frames with names such as ``tile-01.png``,
+``tile_0004.png`` or ``tile27.png`` are ignored by the image library and the
+``.qrc``. Rename a sprite to a descriptive name to include it.
 
 To add, rename or remove an asset, just change the files under ``Resources/``
 and run:
 
     python gen_assets.py
 
-Nothing else needs to be edited by hand. Use ``--dry-run`` to preview and
-``--check`` (e.g. in CI) to fail when the generated files are out of date.
+Only the map literal inside the library headers is regenerated. The rest of
+those headers is left untouched, so hand-written methods and includes survive.
+If a library header does not exist yet, a minimal class is created.
 
-Naming rule for ``eAsset`` values:
+Use ``--dry-run`` to preview and ``--check`` (e.g. in CI) to fail when the
+generated files are out of date.
+
+Naming rule for enum values:
 
     <DIRECTORY PREFIX><PASCAL CASE FILE NAME>
 
-The directory prefix comes from ``ENUM_DIR_PREFIXES`` below. Directories that
-are not listed there use their own PascalCased name, so a new folder such as
-``Resources/Sounds`` works without touching this script. ``Tiles`` maps to an
-empty prefix, which keeps the existing names (``block.png`` -> ``Block``,
-``block-top-left.png`` -> ``BlockTopLeft``).
-
-Only files with an extension in ``ENUM_EXTENSIONS`` get an ``eAsset`` value and
-a ``QPixmap`` entry (they are images). Every other file is still listed in the
-``.qrc`` so it can be loaded through Qt's resource system.
-
-Auto-generated sprite-sheet names such as ``tile_0004.png`` / ``tile-27.png``
-are ignored completely (see ``IGNORED_FILE_PATTERNS``). Rename a file to a
-descriptive name and it becomes an asset on the next run.
+``Tiles`` and the per-category directories (``Styles``, ``Fonts``, ``Music``,
+``Sounds``) use an empty prefix, so ``block.png`` becomes ``Block`` and
+``mainmenu.qss`` becomes ``Mainmenu``. Other image directories use their own
+PascalCased name, e.g. ``Backgrounds/forest.png`` becomes
+``BackgroundsForest``.
 
 Requires Python 3.8+. Standard library only.
 """
@@ -47,7 +58,7 @@ import tempfile
 from collections import OrderedDict
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Dict, FrozenSet, Iterable, List, Optional, Sequence, Tuple
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -58,38 +69,47 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 #: Folder that holds the actual asset files (source of truth).
 ASSETS_DIR = PROJECT_ROOT / "Resources"
 
-#: The three files that are regenerated.
+#: Generated files.
 QRC_PATH = PROJECT_ROOT / "Res" / "assets.qrc"
-ENUM_HEADER_PATH = PROJECT_ROOT / "src" / "core" / "asset" / "eAsset.h"
-LIBRARY_HEADER_PATH = PROJECT_ROOT / "src" / "ui" / "asset_library" / "AssetLibrary.h"
+ASSET_ENUM_PATH = PROJECT_ROOT / "src" / "ui" / "asset_library" / "eAsset.h"
+ASSET_LIBRARY_PATH = PROJECT_ROOT / "src" / "ui" / "asset_library" / "AssetLibrary.h"
+STYLE_ENUM_PATH = PROJECT_ROOT / "src" / "ui" / "asset_library" / "eStyle.h"
+STYLE_LIBRARY_PATH = PROJECT_ROOT / "src" / "ui" / "asset_library" / "StyleLibrary.h"
+SOUND_ENUM_PATH = PROJECT_ROOT / "src" / "ui" / "asset_library" / "eSound.h"
+SOUND_LIBRARY_PATH = PROJECT_ROOT / "src" / "ui" / "asset_library" / "SoundLibrary.h"
+FONT_ENUM_PATH = PROJECT_ROOT / "src" / "ui" / "asset_library" / "eFont.h"
+FONT_LIBRARY_PATH = PROJECT_ROOT / "src" / "ui" / "asset_library" / "FontLibrary.h"
 
 #: Prefix used inside ``<qresource>``. Resource paths become ``:/<alias>``.
 QRC_RESOURCE_PREFIX = "/"
 
-#: Files with these extensions get an ``eAsset`` value and a ``QPixmap`` entry.
-ENUM_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif", ".svg", ".ico"}
+#: Directories and extensions used for each generated library.
+IMAGE_DIRS = ("Backgrounds", "Characters", "Tiles")
+IMAGE_EXTENSIONS = frozenset({".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif", ".svg", ".ico"})
+STYLE_DIRS = ("Styles",)
+STYLE_EXTENSIONS = frozenset({".qss", ".css"})
+SOUND_DIRS = ("Music", "Sounds")
+SOUND_EXTENSIONS = frozenset({".mp3", ".wav", ".ogg", ".flac", ".m4a", ".aac"})
+FONT_DIRS = ("Fonts",)
+FONT_EXTENSIONS = frozenset({".ttf", ".otf"})
+
+#: Sprite frames matching these stems are ignored by the image library and the
+#: ``.qrc``. Default: auto-generated frame dumps such as ``tile-01``,
+#: ``tile_0004`` or ``tile27``. Rename a sprite to include it.
+SPRITE_IGNORE_PATTERNS = (re.compile(r"^tile[-_]?\d+$", re.IGNORECASE),)
 
 #: Never referenced by the ``.qrc`` (editable source files, editor junk, ...).
 SKIP_EXTENSIONS = {".psd", ".xcf", ".kra", ".aseprite", ".ase", ".db", ".tmp", ".bak", ".orig"}
 
-#: File-name stems matching these patterns are ignored by every generated file.
-#: Default: auto-generated sprite sheet dumps such as ``tile_0004.png`` or
-#: ``tile-27.png``. Rename a file to something descriptive
-#: (``grass-top-left.png``) and it is picked up on the next run.
-IGNORED_FILE_PATTERNS = [re.compile(r"^tile[-_]?\d+$", re.IGNORECASE)]
-
 #: Directories that are always ignored.
 SKIP_DIR_NAMES = {"__pycache__", ".git", ".svn", ".idea", ".vs"}
 
-#: Per top-level-directory prefix for ``eAsset`` names.
-#: ``"Tiles": ""`` -> Resources/Tiles/block.png becomes eAsset::Block
-#: A directory that is not listed gets its own name as prefix, e.g.
-#: Resources/Characters/tile_0000.png -> eAsset::CharactersTile0000
-ENUM_DIR_PREFIXES: Dict[str, str] = {"Tiles": ""}
-
-#: Asset used as the pixmap for ``eAsset::NotSet`` (must be an alias that
-#: exists, e.g. "Tiles/block.png"). Falls back to the first image asset.
-NOT_SET_ALIAS = "Tiles/block.png"
+#: Per-directory prefix for enum names. Directories not listed get their own
+#: PascalCased name, so a new image folder works without touching this script.
+IMAGE_DIR_PREFIXES: Dict[str, str] = {"Tiles": ""}
+STYLE_DIR_PREFIXES: Dict[str, str] = {"Styles": ""}
+SOUND_DIR_PREFIXES: Dict[str, str] = {"Music": "", "Sounds": ""}
+FONT_DIR_PREFIXES: Dict[str, str] = {"Fonts": ""}
 
 #: Header comment written into every generated file.
 GENERATED_BANNER = (
@@ -98,7 +118,7 @@ GENERATED_BANNER = (
 )
 
 # ---------------------------------------------------------------------------
-# Implementation
+# Data model
 # ---------------------------------------------------------------------------
 
 
@@ -109,7 +129,7 @@ class Asset:
     alias: str                 # e.g. "Tiles/block-top-left.png"
     source: Path               # absolute path on disk
     group: str                 # top-level directory, "" for files at the root
-    enum_name: str = ""        # empty when the file is qrc-only (not an image)
+    enum_name: str = ""        # empty when the file is qrc-only
 
     @property
     def is_enum_asset(self) -> bool:
@@ -120,8 +140,34 @@ class Asset:
         return f":/{self.alias}"
 
 
+@dataclass(frozen=True)
+class Category:
+    """One generated enum + library pair."""
+
+    name: str
+    dirs: Tuple[str, ...]
+    extensions: FrozenSet[str]
+    enum_class: str
+    enum_path: Path
+    enum_guard: str
+    library_class: str
+    library_path: Path
+    library_guard: str
+    map_name: str
+    getter_name: str
+    prefixes: Dict[str, str]
+    include_root: bool = False
+    create_library: bool = False
+    ignore_patterns: Tuple[re.Pattern, ...] = ()
+
+
 class GenerationError(Exception):
     """A problem the user has to fix by editing files or the script config."""
+
+
+# ---------------------------------------------------------------------------
+# Discovery
+# ---------------------------------------------------------------------------
 
 
 def natural_key(text: str) -> Tuple[Tuple[int, object], ...]:
@@ -140,11 +186,11 @@ def to_pascal(text: str) -> str:
     return "".join(out)
 
 
-def build_enum_name(alias: str) -> str:
-    """Derive the ``eAsset`` name for a resource alias."""
+def build_enum_name(alias: str, prefixes: Dict[str, str]) -> str:
+    """Derive an enum value name for a resource alias."""
     path = PurePosixPath(alias)
     top_dir = path.parts[0] if len(path.parts) > 1 else ""
-    prefix = ENUM_DIR_PREFIXES.get(top_dir, to_pascal(top_dir))
+    prefix = prefixes.get(top_dir, to_pascal(top_dir) if top_dir else "")
     name = prefix + to_pascal(path.stem)
 
     if not name:
@@ -162,48 +208,101 @@ def build_enum_name(alias: str) -> str:
     return name
 
 
-def discover_assets() -> Tuple[List[Asset], List[str], int]:
-    """Scan ``Resources/`` and return ``(assets, warnings, ignored_count)``."""
+def iter_source_files(base: Path, recursive: bool, warnings: List[str]) -> Iterable[Path]:
+    """Yield files below ``base``, skipping hidden entries and editor junk."""
+    if not base.is_dir():
+        return
+
+    if not recursive:
+        for child in sorted(base.iterdir(), key=lambda p: natural_key(p.name)):
+            if child.is_file():
+                if child.name.startswith("."):
+                    warnings.append(
+                        f"skipped hidden file: {child.relative_to(ASSETS_DIR).as_posix()}"
+                    )
+                    continue
+                yield child
+        return
+
+    for root, dirs, names in os.walk(base):
+        dirs[:] = [d for d in sorted(dirs) if not d.startswith(".") and d not in SKIP_DIR_NAMES]
+        for name in sorted(names):
+            if name.startswith("."):
+                warnings.append(
+                    f"skipped hidden file: {Path(root, name).relative_to(ASSETS_DIR).as_posix()}"
+                )
+                continue
+            yield Path(root) / name
+
+
+def discover_resources() -> Tuple[List[Asset], List[str]]:
+    """Scan all of ``Resources/`` for the ``.qrc``."""
     if not ASSETS_DIR.is_dir():
         raise GenerationError(f"asset directory not found: {ASSETS_DIR}")
 
     warnings: List[str] = []
-    files: List[Path] = []
-    ignored = 0
-
-    for root, dirs, names in os.walk(ASSETS_DIR):
-        dirs[:] = [d for d in dirs if not d.startswith(".") and d not in SKIP_DIR_NAMES]
-        for name in names:
-            if name.startswith("."):
-                warnings.append(f"skipped hidden file: {Path(root, name).relative_to(ASSETS_DIR).as_posix()}")
-                continue
-            files.append(Path(root) / name)
-
-    files.sort(key=lambda p: natural_key(p.relative_to(ASSETS_DIR).as_posix()))
-
-    assets: List[Asset] = []
-    for source in files:
-        alias = source.relative_to(ASSETS_DIR).as_posix()
+    resources: List[Asset] = []
+    for source in iter_source_files(ASSETS_DIR, True, warnings):
         ext = source.suffix.lower()
-
         if ext in SKIP_EXTENSIONS:
-            warnings.append(f"skipped '{alias}' (excluded extension '{ext}')")
+            warnings.append(
+                f"skipped '{source.relative_to(ASSETS_DIR).as_posix()}' "
+                f"(excluded extension '{ext}')"
+            )
             continue
 
-        if any(pattern.match(source.stem) for pattern in IGNORED_FILE_PATTERNS):
-            ignored += 1
+        if ext in IMAGE_EXTENSIONS and any(
+            pattern.match(source.stem) for pattern in SPRITE_IGNORE_PATTERNS
+        ):
             continue
 
+        alias = source.relative_to(ASSETS_DIR).as_posix()
         parts = PurePosixPath(alias).parts
         group = parts[0] if len(parts) > 1 else ""
-        enum_name = build_enum_name(alias) if ext in ENUM_EXTENSIONS else ""
-        assets.append(Asset(alias=alias, source=source, group=group, enum_name=enum_name))
+        resources.append(Asset(alias=alias, source=source, group=group))
 
-    return assets, warnings, ignored
+    resources.sort(key=lambda asset: natural_key(asset.alias))
+    return resources, warnings
 
 
-def check_enum_names(assets: Sequence[Asset]) -> None:
-    """Fail loudly on duplicate ``eAsset`` names instead of emitting bad C++."""
+def discover_category(category: Category, warnings: List[str]) -> List[Asset]:
+    """Scan the source directories for one generated library."""
+    bases: List[Tuple[Path, bool]] = []
+    if category.include_root:
+        bases.append((ASSETS_DIR, False))
+    for directory in category.dirs:
+        base = ASSETS_DIR / directory
+        if base.is_dir():
+            bases.append((base, True))
+        else:
+            warnings.append(f"directory not found: {base.relative_to(PROJECT_ROOT).as_posix()}")
+
+    assets: List[Asset] = []
+    for base, recursive in bases:
+        for source in iter_source_files(base, recursive, warnings):
+            if source.suffix.lower() not in category.extensions:
+                continue
+            if any(pattern.match(source.stem) for pattern in category.ignore_patterns):
+                continue
+
+            alias = source.relative_to(ASSETS_DIR).as_posix()
+            parts = PurePosixPath(alias).parts
+            group = parts[0] if len(parts) > 1 else ""
+            assets.append(
+                Asset(
+                    alias=alias,
+                    source=source,
+                    group=group,
+                    enum_name=build_enum_name(alias, category.prefixes),
+                )
+            )
+
+    assets.sort(key=lambda asset: natural_key(asset.alias))
+    return assets
+
+
+def check_enum_names(assets: Sequence[Asset], enum_class: str) -> None:
+    """Fail loudly on duplicate enum names instead of emitting bad C++."""
     by_name: Dict[str, List[str]] = {}
     for asset in assets:
         if asset.is_enum_asset:
@@ -221,10 +320,9 @@ def check_enum_names(assets: Sequence[Asset]) -> None:
         aliases = ", ".join(duplicates[name])
         lines.append(f"  {name}: {aliases}")
     raise GenerationError(
-        "these files map to the same eAsset name:\n"
+        f"these files map to the same {enum_class} name:\n"
         + "\n".join(lines)
-        + "\n\nRename one of the files or add a per-directory prefix to "
-        "ENUM_DIR_PREFIXES in gen_assets.py."
+        + "\n\nRename one of the files or add a per-directory prefix in gen_assets.py."
     )
 
 
@@ -241,6 +339,11 @@ def group_assets(assets: Sequence[Asset]) -> "OrderedDict[str, List[Asset]]":
     return ordered
 
 
+# ---------------------------------------------------------------------------
+# Rendering
+# ---------------------------------------------------------------------------
+
+
 def xml_escape(text: str) -> str:
     return (
         text.replace("&", "&amp;")
@@ -250,14 +353,14 @@ def xml_escape(text: str) -> str:
     )
 
 
-def render_qrc(assets: Sequence[Asset]) -> str:
+def render_qrc(resources: Sequence[Asset]) -> str:
     """Build ``Res/assets.qrc``."""
     relative_dir = os.path.relpath(ASSETS_DIR, QRC_PATH.parent).replace(os.sep, "/")
     lines = [
         "<RCC>",
         f'  <qresource prefix="{xml_escape(QRC_RESOURCE_PREFIX)}">',
     ]
-    for asset in assets:
+    for asset in resources:
         lines.append(
             f'    <file alias="{xml_escape(asset.alias)}">'
             f'{xml_escape(relative_dir + "/" + asset.alias)}</file>'
@@ -266,10 +369,17 @@ def render_qrc(assets: Sequence[Asset]) -> str:
     return "\n".join(lines)
 
 
-def render_enum_header(groups: "OrderedDict[str, List[Asset]]") -> str:
-    """Build ``src/core/asset/eAsset.h``."""
-    lines = [GENERATED_BANNER.rstrip(), "", "#ifndef E_ASSET_H", "#define E_ASSET_H", "",
-             "enum class eAsset {", "    NotSet = 0,"]
+def render_enum_header(category: Category, groups: "OrderedDict[str, List[Asset]]") -> str:
+    """Build one ``eXxx.h`` enum header."""
+    lines = [
+        GENERATED_BANNER.rstrip(),
+        "",
+        f"#ifndef {category.enum_guard}",
+        f"#define {category.enum_guard}",
+        "",
+        f"enum class {category.enum_class} {{",
+        "    NotSet = 0,",
+    ]
 
     for group, assets in groups.items():
         lines.append("")
@@ -280,38 +390,113 @@ def render_enum_header(groups: "OrderedDict[str, List[Asset]]") -> str:
     return "\n".join(lines)
 
 
-def render_library_header(groups: "OrderedDict[str, List[Asset]]") -> str:
-    """Build ``src/ui/asset_library/AssetLibrary.h``."""
+def render_map_block(category: Category, groups: "OrderedDict[str, List[Asset]]", indent: str = "    ") -> str:
+    """Render only the ``QMap`` literal used inside a library header."""
     assets = [asset for items in groups.values() for asset in items]
-    by_alias = {asset.alias: asset for asset in assets}
-    not_set_alias = NOT_SET_ALIAS if NOT_SET_ALIAS in by_alias else (
-        assets[0].alias if assets else None
-    )
+    inner = indent + "    "
 
-    entries: List[Tuple[str, Optional[str]]] = [("NotSet", not_set_alias)]
-    entries += [(asset.enum_name, asset.alias) for asset in assets]
+    lines = [
+        f"{indent}const inline static QMap<{category.enum_class}, QString> "
+        f"{category.map_name} = QMap<{category.enum_class}, QString>{{"
+    ]
 
-    width = max(len(f"eAsset::{name},") for name, _ in entries)
-    indent = " " * 12
+    if assets:
+        width = max(
+            len(f"{category.enum_class}::{asset.enum_name},") for asset in assets
+        )
 
-    lines = [GENERATED_BANNER.rstrip(), "", "#ifndef ASSET_LIBRARY_H", "#define ASSET_LIBRARY_H", "",
-             '#include "QMap"', '#include "QPixmap"', '#include "core/asset/eAsset.h"', "",
-             "class AssetLibrary {", "private:",
-             "    const inline static QMap<eAsset, QPixmap> eAssetToQPixmap = QMap<eAsset, QPixmap>{"]
+        def emit(asset: Asset) -> str:
+            field = f"{category.enum_class}::{asset.enum_name},"
+            value = f'QString(":/{asset.alias}")'
+            return f"{inner}{{ {field}{' ' * (width - len(field) + 1)}{value}}},"
 
-    def emit(name: str, alias: Optional[str]) -> str:
-        field = f"eAsset::{name},"
-        value = f'QPixmap(QString(":/{alias}"))' if alias else "QPixmap()"
-        return f"{indent}{{ {field}{' ' * (width - len(field) + 1)}{value}}},"
+        for index, items in enumerate(groups.values()):
+            if index:
+                lines.append("")
+            lines.extend(emit(asset) for asset in items)
 
-    lines.append(emit(*entries[0]))
-    for items in groups.values():
-        lines.append("")
-        lines.extend(emit(asset.enum_name, asset.alias) for asset in items)
-
-    lines += [f"{indent}}};", "", "public:", "    AssetLibrary();", "    ~AssetLibrary();",
-              "};", "", "#endif", ""]
+    lines.append(f"{indent}}};")
     return "\n".join(lines)
+
+
+def render_new_library_header(category: Category, groups: "OrderedDict[str, List[Asset]]") -> str:
+    """Build a minimal library header when it does not exist yet."""
+    map_block = render_map_block(category, groups)
+    lines = [
+        GENERATED_BANNER.rstrip(),
+        "",
+        f"#ifndef {category.library_guard}",
+        f"#define {category.library_guard}",
+        "",
+        '#include "QMap"',
+        '#include "QString"',
+        f'#include "{category.enum_path.name}"',
+        "",
+        f"class {category.library_class} {{",
+        "private:",
+        map_block,
+        "",
+        "public:",
+        f"    static QString {category.getter_name}({category.enum_class} value) {{",
+        f"        return {category.map_name}.value(value);",
+        "    }",
+        "};",
+        "",
+        "#endif",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+# Writing
+# ---------------------------------------------------------------------------
+
+
+def replace_map_block(text: str, map_name: str, block: str) -> Optional[str]:
+    """Replace only the ``const inline static QMap<...> map_name ...`` literal."""
+    lines = text.splitlines()
+    start: Optional[int] = None
+    for index, line in enumerate(lines):
+        if "const inline static QMap<" in line and map_name in line:
+            start = index
+            break
+    if start is None:
+        return None
+
+    end: Optional[int] = None
+    for index in range(start, len(lines)):
+        if lines[index].strip() == "};":
+            end = index
+            break
+    if end is None:
+        return None
+
+    rendered = lines[:start] + block.splitlines() + lines[end + 1:]
+    result = "\n".join(rendered)
+    if text.endswith("\n"):
+        result += "\n"
+    return result
+
+
+def build_library_header(category: Category, groups: "OrderedDict[str, List[Asset]]") -> str:
+    """Return the new library header, preserving everything outside the map."""
+    map_block = render_map_block(category, groups)
+    if category.library_path.is_file():
+        original = category.library_path.read_text(encoding="utf-8")
+        updated = replace_map_block(original, category.map_name, map_block)
+        if updated is None:
+            raise GenerationError(
+                f"could not find the '{category.map_name}' map literal in "
+                f"{category.library_path.relative_to(PROJECT_ROOT)}"
+            )
+        return updated
+
+    if not category.create_library:
+        raise GenerationError(
+            f"library header not found: {category.library_path.relative_to(PROJECT_ROOT)}"
+        )
+    return render_new_library_header(category, groups)
 
 
 def write_if_changed(path: Path, content: str) -> bool:
@@ -332,37 +517,112 @@ def write_if_changed(path: Path, content: str) -> bool:
     return True
 
 
+# ---------------------------------------------------------------------------
+# Change reporting
+# ---------------------------------------------------------------------------
+
 ENUM_NAME_PATTERN = re.compile(r"^\s{4}([A-Za-z_]\w*)\s*(?:=\s*-?\d+)?\s*,\s*$", re.MULTILINE)
 
 
-def read_previous_enum_names() -> Optional[List[str]]:
+def read_previous_enum_names(path: Path) -> Optional[List[str]]:
     """Names from the last generated header, used to report what changed."""
-    if not ENUM_HEADER_PATH.is_file():
+    if not path.is_file():
         return None
-    text = ENUM_HEADER_PATH.read_text(encoding="utf-8")
+    text = path.read_text(encoding="utf-8")
     if not text.startswith("// Generated by gen_assets.py"):
         return None
     return ENUM_NAME_PATTERN.findall(text)
 
 
-def report_enum_diff(previous: Optional[Sequence[str]], groups: "OrderedDict[str, List[Asset]]") -> None:
+def report_enum_diff(previous: Optional[Sequence[str]], current: Sequence[str], label: str) -> None:
     if not previous:
         return
-    current = ["NotSet"] + [
-        name for assets in groups.values() for name in (a.enum_name for a in assets)
-    ]
     added = [name for name in current if name not in set(previous)]
     removed = [name for name in previous if name not in set(current)]
     if added:
-        print(f"  added {len(added)}: {', '.join(added[:8])}" + (" ..." if len(added) > 8 else ""))
+        print(f"  {label} added {len(added)}: {', '.join(added[:8])}" + (" ..." if len(added) > 8 else ""))
     if removed:
-        print(f"  removed {len(removed)}: {', '.join(removed[:8])}" + (" ..." if len(removed) > 8 else ""))
-        print("  note: code that still references removed eAsset values will fail to compile.")
+        print(f"  {label} removed {len(removed)}: {', '.join(removed[:8])}" + (" ..." if len(removed) > 8 else ""))
+        print(f"  note: code that still references removed {label} values will fail to compile.")
+
+
+# ---------------------------------------------------------------------------
+# Entry point
+# ---------------------------------------------------------------------------
+
+
+def build_categories() -> List[Category]:
+    """Describe every generated enum/library pair."""
+    sound_dirs = tuple(name for name in SOUND_DIRS if (ASSETS_DIR / name).is_dir())
+    return [
+        Category(
+            name="image",
+            dirs=IMAGE_DIRS,
+            extensions=IMAGE_EXTENSIONS,
+            enum_class="eAsset",
+            enum_path=ASSET_ENUM_PATH,
+            enum_guard="E_ASSET_H",
+            library_class="AssetLibrary",
+            library_path=ASSET_LIBRARY_PATH,
+            library_guard="ASSET_LIBRARY_H",
+            map_name="eAssetToQPixmap",
+            getter_name="getAsset",
+            prefixes=IMAGE_DIR_PREFIXES,
+            ignore_patterns=SPRITE_IGNORE_PATTERNS,
+        ),
+        Category(
+            name="style",
+            dirs=STYLE_DIRS,
+            extensions=STYLE_EXTENSIONS,
+            enum_class="eStyle",
+            enum_path=STYLE_ENUM_PATH,
+            enum_guard="E_STYLE_H",
+            library_class="StyleLibrary",
+            library_path=STYLE_LIBRARY_PATH,
+            library_guard="STYLE_LIBRARY_H",
+            map_name="eStyleToQString",
+            getter_name="getStyle",
+            prefixes=STYLE_DIR_PREFIXES,
+            create_library=True,
+        ),
+        Category(
+            name="sound",
+            dirs=sound_dirs,
+            extensions=SOUND_EXTENSIONS,
+            enum_class="eSound",
+            enum_path=SOUND_ENUM_PATH,
+            enum_guard="E_SOUND_H",
+            library_class="SoundLibrary",
+            library_path=SOUND_LIBRARY_PATH,
+            library_guard="SOUND_LIBRARY_H",
+            map_name="eSoundToQString",
+            getter_name="getSound",
+            prefixes=SOUND_DIR_PREFIXES,
+            include_root=True,
+            create_library=True,
+        ),
+        Category(
+            name="font",
+            dirs=FONT_DIRS,
+            extensions=FONT_EXTENSIONS,
+            enum_class="eFont",
+            enum_path=FONT_ENUM_PATH,
+            enum_guard="E_FONT_H",
+            library_class="FontLibrary",
+            library_path=FONT_LIBRARY_PATH,
+            library_guard="FONT_LIBRARY_H",
+            map_name="eFontToQString",
+            getter_name="getFont",
+            prefixes=FONT_DIR_PREFIXES,
+            create_library=True,
+        ),
+    ]
 
 
 def parse_args(argv: Optional[Sequence[str]]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Regenerate assets.qrc, eAsset.h and AssetLibrary.h from Resources/.",
+        description="Regenerate assets.qrc, eAsset.h, AssetLibrary.h and the style/sound/font libraries "
+                    "from Resources/.",
     )
     parser.add_argument(
         "--check",
@@ -381,40 +641,41 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parse_args(argv)
 
     try:
-        assets, warnings, ignored = discover_assets()
-        check_enum_names(assets)
+        resources, warnings = discover_resources()
+        categories = build_categories()
+        discovered: List[Tuple[Category, List[Asset], "OrderedDict[str, List[Asset]]"]] = []
+        for category in categories:
+            assets = discover_category(category, warnings)
+            check_enum_names(assets, category.enum_class)
+            discovered.append((category, assets, group_assets(assets)))
+
+        if not resources:
+            print(f"error: no files found in {ASSETS_DIR}", file=sys.stderr)
+            return 2
+
+        outputs = [(QRC_PATH, render_qrc(resources))]
+        previous: Dict[Path, Optional[List[str]]] = {}
+        for category, assets, groups in discovered:
+            previous[category.enum_path] = read_previous_enum_names(category.enum_path)
+            outputs.append((category.enum_path, render_enum_header(category, groups)))
+            outputs.append((category.library_path, build_library_header(category, groups)))
     except GenerationError as error:
         print(f"error: {error}", file=sys.stderr)
+        for warning in locals().get("warnings", []):
+            print(f"warning: {warning}", file=sys.stderr)
         return 2
 
     for warning in warnings:
         print(f"warning: {warning}", file=sys.stderr)
 
-    if not assets:
-        print(f"error: no files found in {ASSETS_DIR}", file=sys.stderr)
-        return 2
-
-    groups = group_assets(assets)
-    outputs = [
-        (QRC_PATH, render_qrc(assets)),
-        (ENUM_HEADER_PATH, render_enum_header(groups)),
-        (LIBRARY_HEADER_PATH, render_library_header(groups)),
-    ]
-
-    previous_names = read_previous_enum_names()
-
-    qrc_only = [asset for asset in assets if not asset.is_enum_asset]
-    enum_count = sum(len(items) for items in groups.values())
-    scanned = len(assets) + ignored
-    print(f"scanned {ASSETS_DIR.relative_to(PROJECT_ROOT)}: {scanned} file(s)")
-    if ignored:
-        print(f"  ignored {ignored} auto-generated name(s) (tile_<number>); "
-              "rename an asset to include it")
-    print(f"  generated {enum_count} image asset(s)"
-          + (f", {len(qrc_only)} qrc-only file(s)" if qrc_only else ""))
-    for group, items in groups.items():
-        print(f"  {group or 'Root'}: {len(items)}")
-    report_enum_diff(previous_names, groups)
+    print(f"scanned {ASSETS_DIR.relative_to(PROJECT_ROOT)}: {len(resources)} resource file(s)")
+    for category, assets, groups in discovered:
+        print(f"  {category.name}: {len(assets)}")
+    for category, assets, groups in discovered:
+        current = ["NotSet"] + [
+            asset.enum_name for items in groups.values() for asset in items
+        ]
+        report_enum_diff(previous[category.enum_path], current, category.enum_class)
 
     changed: List[Path] = []
     for path, content in outputs:

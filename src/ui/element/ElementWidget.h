@@ -13,6 +13,7 @@ protected:
     Element* element;
 public:
     ElementWidget(Element* element);
+    void sync();
     void sync(FrameData frameData);
 };
 
