@@ -17,9 +17,9 @@ public:
           tiles(columns * rows, 0),
           tileImages{
               QPixmap(),
-              QPixmap(":/Tiles/block-top-center.png"),
-              QPixmap(":/Tiles/block-center1.png"),
-              QPixmap(":/Tiles/block.png")
+              QPixmap(":/Tiles/grass-top-center.png"),
+              QPixmap(":/Tiles/dirt-center1.png"),
+              QPixmap(":/Tiles/metal.png")
           }
     {
         setFixedSize(columns * tileSize, rows * tileSize);
@@ -57,13 +57,13 @@ protected:
 
     void mousePressEvent(QMouseEvent *event) override {
         if (event->button() == Qt::LeftButton) {
-            paintCell(event->pos());
+            paintCell(event->position().toPoint());
         }
     }
 
     void mouseMoveEvent(QMouseEvent *event) override {
         if (event->buttons() & Qt::LeftButton) {
-            paintCell(event->pos());
+            paintCell(event->position().toPoint());
         }
     }
 
@@ -149,7 +149,7 @@ LevelMakerWidget::LevelMakerWidget(QWidget *parent)
 
     auto *brushGroup = new QButtonGroup(this);
     brushGroup->setExclusive(true);
-    const QStringList brushNames = {"ERASER", "GRASS", "DIRT", "STONE"};
+    const QStringList brushNames = {"ERASER", "GRASS", "DIRT", "METAL"};
     for (int brush = 0; brush < brushNames.size(); ++brush) {
         auto *button = new QPushButton(brushNames[brush], this);
         button->setProperty("mapMode", true);
