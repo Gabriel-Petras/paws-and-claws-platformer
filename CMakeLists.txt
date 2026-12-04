@@ -42,6 +42,9 @@ set(PROJECT_SOURCES
 		src/core/element/eElementType.h
 		src/ui/asset_library/eAsset.h
 
+		src/core/serialization/serialization.cpp
+		src/core/serialization/serialization.h
+
 		## Game world
 		src/core/game/Game.h
 		src/core/game/Game.cpp

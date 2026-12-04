@@ -10,7 +10,6 @@
 int main(int argc, char *argv[])
 {
     QApplication a = QApplication(argc, argv);
-
     int fontId = QFontDatabase::addApplicationFont(":/Fonts/PressStart2P-Regular.ttf");
     qDebug() << "Loaded font families:" << QFontDatabase::applicationFontFamilies(fontId);
 
