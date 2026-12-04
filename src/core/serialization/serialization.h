@@ -32,22 +32,23 @@ struct SaveData {
     GameSettings settings;
     QVector<LevelProgress> levels;
 
-
+    void setDefaults(int totalLevels=5);
     QJsonObject toJson() const;
     void fromJson( const QJsonObject& object);
 };
 
 class SerializationManager {
 public:
-    SerializationManager(const QString& fileName = "savegame.json");
+    SerializationManager(const QString& fileName = "savegame.json", const QString& testFolder = QString());
     QString getSaveFilePath() const;
 
     bool save(const SaveData& data);
     bool load(SaveData& data);
 
-    // TODO update level
+    void updateLevelResult(SaveData &data, int levelID, double timeSeconds, int collectedIt);
 private:
     QString gameSaveFileName;
+    QString testFolder;
 
 };
 #endif
