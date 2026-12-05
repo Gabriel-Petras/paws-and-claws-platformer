@@ -42,11 +42,16 @@ set(PROJECT_SOURCES
 		src/core/element/eElementType.h
 		src/ui/asset_library/eAsset.h
 
+<<<<<<< HEAD
         ## Level selection
         src/ui/level_select/LevelSelectWidget.h
         src/ui/level_select/LevelSelectWidget.cpp
         src/ui/level_maker/LevelMakerWidget.h
         src/ui/level_maker/LevelMakerWidget.cpp
+=======
+		src/core/serialization/serialization.cpp
+		src/core/serialization/serialization.h
+>>>>>>> 92398574fab6cdefd6bf45a374ab564fc6b131f1
 
 		## Game world
 		src/core/game/Game.h
