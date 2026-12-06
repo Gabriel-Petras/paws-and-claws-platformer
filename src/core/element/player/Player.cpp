@@ -5,6 +5,7 @@
 #include <box2d/b2_polygon_shape.h>
 #include <box2d/b2_fixture.h>
 #include <box2d/b2_world.h>
+#include <box2d/b2_circle_shape.h>
 
 #include "core/game/Game.h"
 
@@ -19,8 +20,8 @@ Player::Player(b2World* world, float x, float y) : Element(world) {
     bd.allowSleep = false;
     bd.fixedRotation = true;
 
-    b2PolygonShape shape;
-    shape.SetAsBox(width/2, height/2);
+    b2CircleShape shape;
+    shape.m_radius = width / 2.0f;
 
     b2FixtureDef fd;
     fd.userData.pointer = reinterpret_cast<uintptr_t>(this);
