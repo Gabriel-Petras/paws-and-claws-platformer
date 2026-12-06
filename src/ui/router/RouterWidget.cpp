@@ -52,4 +52,8 @@ RouterWidget::RouterWidget() {
     connect(optionsWidget, &OptionsWidget::controlsChanged, this, [this](const PlayerControls &p1, const PlayerControls &p2) {
         gameWidget->setControls(p1, p2);
     });
+
+    connect(optionsWidget, &OptionsWidget::skinsChanged, this, [this](eAsset p1Skin, eAsset p2Skin) {
+        gameWidget->setSkins(p1Skin, p2Skin);
+    });
 }
