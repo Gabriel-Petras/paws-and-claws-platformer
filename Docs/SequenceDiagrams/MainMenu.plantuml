@@ -1,0 +1,64 @@
+@startuml
+autonumber
+
+actor "Igrac" as Player
+participant "MainMenu / Aplikacija" as App
+participant "SerializationManager" as SM
+participant "SaveData" as SD
+participant "GameSettings" as GS
+participant "LevelProgress" as LP
+database "savegame.json" as DB
+
+== Ucitavanje stanja ==
+
+Player -> App : pokrece igru / otvara meni
+activate App
+
+App -> SM : load(saveData)
+activate SM
+
+SM -> DB : procitaj savegame.json
+
+alt fajl postoji i validan JSON
+  DB --> SM : QJsonObject
+  SM -> SD : fromJson(jsonObject)
+  activate SD
+  SD -> GS : fromJson(settingsObj)
+  SD -> LP : fromJson(levelObj)
+  SD --> SM : azuriran SaveData
+  deactivate SD
+  SM --> App : true
+else fajl ne postoji ili je neispravan
+  DB --> SM : greska / prazan
+  SM -> SD : setDefaults(5)
+  activate SD
+  SD -> GS : setDefaultSettings()
+  SD --> SM : podrazumevani SaveData
+  deactivate SD
+  SM --> App : false
+end
+
+deactivate SM
+
+== Cuvanje izmena (npr. podešavanja) ==
+
+Player -> App : menja podesavanja i cuva
+App -> GS : azurira jacinu zvuka / keybinds
+
+App -> SM : save(saveData)
+activate SM
+
+SM -> SD : toJson()
+activate SD
+SD -> GS : toJson()
+SD -> LP : toJson()
+SD --> SM : QJsonObject
+deactivate SD
+
+SM -> DB : upisi JSON na disk
+DB --> SM : bool (uspeh/greska)
+SM --> App : bool
+deactivate SM
+
+deactivate App
+@enduml
