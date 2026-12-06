@@ -48,4 +48,8 @@ RouterWidget::RouterWidget() {
     connect(optionsWidget, &OptionsWidget::muteToggled, this, [this](bool muted) {
         audioOutput->setMuted(muted);
     });
+
+    connect(optionsWidget, &OptionsWidget::controlsChanged, this, [this](const PlayerControls &p1, const PlayerControls &p2) {
+        gameWidget->setControls(p1, p2);
+    });
 }
