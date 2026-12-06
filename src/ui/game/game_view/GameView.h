@@ -11,6 +11,7 @@
 #include "ui/element/ElementWidget.h"
 #include "core/game/Game.h"
 #include "ui/asset_library/AssetLibrary.h"
+#include "ui/options/options.h"
 
 
 class GameView : public QGraphicsView {
@@ -23,6 +24,11 @@ public:
     }
 
     GameView(QWidget *parent = nullptr);
+
+    void setControls(const PlayerControls &p1, const PlayerControls &p2) {
+        p1Controls = p1;
+        p2Controls = p2;
+    }
 
 protected:
     void keyPressEvent(QKeyEvent *e) override;
@@ -49,6 +55,9 @@ private:
 
     void tick();
     void fitLevel();
+
+    PlayerControls p1Controls{Qt::Key_W, Qt::Key_A, Qt::Key_D};
+    PlayerControls p2Controls{Qt::Key_Up, Qt::Key_Left, Qt::Key_Right};
 
 signals:
     void gameOver();
