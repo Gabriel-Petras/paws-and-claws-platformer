@@ -9,6 +9,10 @@
 #include <QLabel>
 #include <QVBoxLayout>
 #include <QKeyEvent>
+#include <QList>
+
+#include "ui/asset_library/eAsset.h"
+#include "ui/asset_library/AssetLibrary.h"
 
 struct PlayerControls {
     Qt::Key up;
@@ -25,6 +29,7 @@ signals:
     void volumeChanged(int value);
     void muteToggled(bool muted);
     void controlsChanged(const PlayerControls &p1, const PlayerControls &p2);
+    void skinsChanged(eAsset p1Skin, eAsset p2Skin);
 
 private:
     QPushButton *backButton;
@@ -54,6 +59,21 @@ private:
     QPushButton *p2UpBtn;
     QPushButton *p2LeftBtn;
     QPushButton *p2RightBtn;
+
+    void updateSkinPreviews();
+
+    QList<eAsset> availableSkins{
+        eAsset::CharactersCharacter1sprite1,
+        eAsset::CharactersCharacter2sprite1,
+        eAsset::CharactersCharacter3sprite1,
+        eAsset::CharactersCharacter4sprite1,
+        eAsset::CharactersCharacter5sprite1
+    };
+    int p1SkinIndex = 0;
+    int p2SkinIndex = 0;
+
+    QLabel *p1SkinPreview;
+    QLabel *p2SkinPreview;
 
 protected:
     void keyPressEvent(QKeyEvent *event) override;
