@@ -92,6 +92,52 @@ OptionsWidget::OptionsWidget(QWidget *parent) : QWidget(parent) {
     muteCheckBox = new QCheckBox("Mute Music", this);
     layout->addWidget(muteCheckBox, 0, Qt::AlignCenter);
 
+    QLabel *controlsTitle = new QLabel("Controls", this);
+    controlsTitle->setAlignment(Qt::AlignCenter);
+    layout->addWidget(controlsTitle);
+
+    QGridLayout *controlsGrid = new QGridLayout();
+    controlsGrid->setSpacing(10);
+
+    QLabel *p1Header = new QLabel("Player 1", this);
+    QLabel *p2Header = new QLabel("Player 2", this);
+    p1Header->setAlignment(Qt::AlignCenter);
+    p2Header->setAlignment(Qt::AlignCenter);
+
+    controlsGrid->addWidget(p1Header, 0, 1);
+    controlsGrid->addWidget(p2Header, 0, 2);
+
+    controlsGrid->addWidget(new QLabel("Jump / Up:", this), 1, 0);
+    controlsGrid->addWidget(new QLabel("Left:", this), 2, 0);
+    controlsGrid->addWidget(new QLabel("Right:", this), 3, 0);
+
+    p1UpBtn    = new QPushButton(this);
+    p1LeftBtn  = new QPushButton(this);
+    p1RightBtn = new QPushButton(this);
+
+    p2UpBtn    = new QPushButton(this);
+    p2LeftBtn  = new QPushButton(this);
+    p2RightBtn = new QPushButton(this);
+
+    controlsGrid->addWidget(p1UpBtn, 1, 1);
+    controlsGrid->addWidget(p1LeftBtn, 2, 1);
+    controlsGrid->addWidget(p1RightBtn, 3, 1);
+
+    controlsGrid->addWidget(p2UpBtn, 1, 2);
+    controlsGrid->addWidget(p2LeftBtn, 2, 2);
+    controlsGrid->addWidget(p2RightBtn, 3, 2);
+
+    layout->addLayout(controlsGrid);
+    updateKeyButtonsText();
+
+    connect(p1UpBtn,    &QPushButton::clicked, this, [this]() { startRebind(WaitingFor::P1_Up, p1UpBtn); });
+    connect(p1LeftBtn,  &QPushButton::clicked, this, [this]() { startRebind(WaitingFor::P1_Left, p1LeftBtn); });
+    connect(p1RightBtn, &QPushButton::clicked, this, [this]() { startRebind(WaitingFor::P1_Right, p1RightBtn); });
+
+    connect(p2UpBtn,    &QPushButton::clicked, this, [this]() { startRebind(WaitingFor::P2_Up, p2UpBtn); });
+    connect(p2LeftBtn,  &QPushButton::clicked, this, [this]() { startRebind(WaitingFor::P2_Left, p2LeftBtn); });
+    connect(p2RightBtn, &QPushButton::clicked, this, [this]() { startRebind(WaitingFor::P2_Right, p2RightBtn); });
+
     connect(backButton, &QPushButton::clicked, this, [this]() {
         emit backClicked();
     });
@@ -106,4 +152,55 @@ OptionsWidget::OptionsWidget(QWidget *parent) : QWidget(parent) {
         emit muteToggled(checked);
     });
 
+}
+
+void OptionsWidget::startRebind(WaitingFor action, QPushButton *btn) {
+    updateKeyButtonsText();
+    waitingFor = action;
+    btn->setText("Press key...");
+    this->setFocus();
+}
+
+void OptionsWidget::updateKeyButtonsText() {
+    p1UpBtn->setText(QKeySequence(p1Controls.up).toString());
+    p1LeftBtn->setText(QKeySequence(p1Controls.left).toString());
+    p1RightBtn->setText(QKeySequence(p1Controls.right).toString());
+
+    p2UpBtn->setText(QKeySequence(p2Controls.up).toString());
+    p2LeftBtn->setText(QKeySequence(p2Controls.left).toString());
+    p2RightBtn->setText(QKeySequence(p2Controls.right).toString());
+}
+
+bool OptionsWidget::isKeyAlreadyUsed(Qt::Key key) const {
+    return p1Controls.up == key || p1Controls.left == key || p1Controls.right == key ||
+           p2Controls.up == key || p2Controls.left == key || p2Controls.right == key;
+}
+
+void OptionsWidget::keyPressEvent(QKeyEvent *event) {
+    if (waitingFor == WaitingFor::None) {
+        QWidget::keyPressEvent(event);
+        return;
+    }
+
+    Qt::Key newKey = static_cast<Qt::Key>(event->key());
+
+    if (newKey == Qt::Key_Escape || isKeyAlreadyUsed(newKey)) {
+        waitingFor = WaitingFor::None;
+        updateKeyButtonsText();
+        return;
+    }
+
+    switch (waitingFor) {
+        case WaitingFor::P1_Up:    p1Controls.up    = newKey; break;
+        case WaitingFor::P1_Left:  p1Controls.left  = newKey; break;
+        case WaitingFor::P1_Right: p1Controls.right = newKey; break;
+        case WaitingFor::P2_Up:    p2Controls.up    = newKey; break;
+        case WaitingFor::P2_Left:  p2Controls.left  = newKey; break;
+        case WaitingFor::P2_Right: p2Controls.right = newKey; break;
+        default: break;
+    }
+
+    waitingFor = WaitingFor::None;
+    updateKeyButtonsText();
+    emit controlsChanged(p1Controls, p2Controls);
 }
