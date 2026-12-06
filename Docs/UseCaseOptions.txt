@@ -22,7 +22,7 @@ UC2: Isključivanje/uključivanje pozadinske muzike
 	3. Ako je muzika utišana, sistem postavlja jačinu na 0 (ali pamti prethodnu vrednost slidera); ako je uključena, vraća prethodno podešenu jačinu.
 • Postuslov: Stanje zvuka (muted/unmuted) je ažurirano.
 
-UC3: Podešavanje komandi za igrače (Configure Player Controls)
+UC3: Podešavanje komandi za igrače
 
 • Kratak opis: Igrač menja tastere na tastaturi za upravljanje likovima (kretanje levo, desno, skok itd.).
 • Preduslov: Igrač se nalazi u Options meniju.
@@ -39,7 +39,7 @@ UC4: Promena izgleda igrača
 • Kratak opis: Igrač bira vizuelni izgled za svog lika pre početka igre.
 • Preduslov: Igrač se nalazi u Options meniju.
 • Osnovni tok:
-	1. Igrač pregleda dostupne izglede/skinove.
-	2. Sistem prikazuje pregled (preview) izabranog izgleda igrača na ekranu.
+	1. Igrač pregleda dostupne izglede/skinove (krecuci se klikom na < i >).
+	2. Sistem prikazuje pregled izabranog izgleda igrača na ekranu.
 	3. Sistem pamti izabrani izgled za narednu partiju.
 • Postuslov: Izabrani izgled igrača je sačuvan u podešavanjima.
