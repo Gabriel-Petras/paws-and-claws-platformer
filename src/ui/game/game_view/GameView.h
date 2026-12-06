@@ -30,6 +30,13 @@ public:
         p2Controls = p2;
     }
 
+    void setSkins(eAsset p1Skin, eAsset p2Skin) {
+        if (playerWidgets.size() >= 2) {
+            playerWidgets[0]->setAsset(p1Skin);
+            playerWidgets[1]->setAsset(p2Skin);
+        }
+    }
+
 protected:
     void keyPressEvent(QKeyEvent *e) override;
     void keyReleaseEvent(QKeyEvent *e) override;
