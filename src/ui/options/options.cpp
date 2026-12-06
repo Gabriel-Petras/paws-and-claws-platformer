@@ -130,6 +130,79 @@ OptionsWidget::OptionsWidget(QWidget *parent) : QWidget(parent) {
     layout->addLayout(controlsGrid);
     updateKeyButtonsText();
 
+    QLabel *skinsTitle = new QLabel("Character Appearance", this);
+    skinsTitle->setAlignment(Qt::AlignCenter);
+    layout->addWidget(skinsTitle);
+
+    // Player 1 izbor skina
+    QLabel *p1SkinLabel = new QLabel("Player 1", this);
+    p1SkinLabel->setAlignment(Qt::AlignCenter);
+    layout->addWidget(p1SkinLabel);
+
+    QPushButton *p1PrevSkinBtn = new QPushButton("<", this);
+    QPushButton *p1NextSkinBtn = new QPushButton(">", this);
+    p1PrevSkinBtn->setMinimumWidth(50);
+    p1NextSkinBtn->setMinimumWidth(50);
+    p1PrevSkinBtn->setFocusPolicy(Qt::NoFocus);
+    p1NextSkinBtn->setFocusPolicy(Qt::NoFocus);
+
+    p1SkinPreview = new QLabel(this);
+    p1SkinPreview->setFixedSize(64, 64);
+    p1SkinPreview->setAlignment(Qt::AlignCenter);
+
+    QHBoxLayout *p1SkinLayout = new QHBoxLayout();
+    p1SkinLayout->setAlignment(Qt::AlignCenter);
+    p1SkinLayout->addWidget(p1PrevSkinBtn);
+    p1SkinLayout->addWidget(p1SkinPreview);
+    p1SkinLayout->addWidget(p1NextSkinBtn);
+    layout->addLayout(p1SkinLayout);
+
+    // Player 2 izbor skina
+    QLabel *p2SkinLabel = new QLabel("Player 2", this);
+    p2SkinLabel->setAlignment(Qt::AlignCenter);
+    layout->addWidget(p2SkinLabel);
+
+    QPushButton *p2PrevSkinBtn = new QPushButton("<", this);
+    QPushButton *p2NextSkinBtn = new QPushButton(">", this);
+    p2PrevSkinBtn->setMinimumWidth(50);
+    p2NextSkinBtn->setMinimumWidth(50);
+    p2PrevSkinBtn->setFocusPolicy(Qt::NoFocus);
+    p2NextSkinBtn->setFocusPolicy(Qt::NoFocus);
+
+    p2SkinPreview = new QLabel(this);
+    p2SkinPreview->setFixedSize(64, 64);
+    p2SkinPreview->setAlignment(Qt::AlignCenter);
+
+    QHBoxLayout *p2SkinLayout = new QHBoxLayout();
+    p2SkinLayout->setAlignment(Qt::AlignCenter);
+    p2SkinLayout->addWidget(p2PrevSkinBtn);
+    p2SkinLayout->addWidget(p2SkinPreview);
+    p2SkinLayout->addWidget(p2NextSkinBtn);
+    layout->addLayout(p2SkinLayout);
+
+    updateSkinPreviews();
+
+    connect(p1PrevSkinBtn, &QPushButton::clicked, this, [this]() {
+        p1SkinIndex = (p1SkinIndex - 1 + availableSkins.size()) % availableSkins.size();
+        updateSkinPreviews();
+        emit skinsChanged(availableSkins[p1SkinIndex], availableSkins[p2SkinIndex]);
+    });
+    connect(p1NextSkinBtn, &QPushButton::clicked, this, [this]() {
+        p1SkinIndex = (p1SkinIndex + 1) % availableSkins.size();
+        updateSkinPreviews();
+        emit skinsChanged(availableSkins[p1SkinIndex], availableSkins[p2SkinIndex]);
+    });
+    connect(p2PrevSkinBtn, &QPushButton::clicked, this, [this]() {
+        p2SkinIndex = (p2SkinIndex - 1 + availableSkins.size()) % availableSkins.size();
+        updateSkinPreviews();
+        emit skinsChanged(availableSkins[p1SkinIndex], availableSkins[p2SkinIndex]);
+    });
+    connect(p2NextSkinBtn, &QPushButton::clicked, this, [this]() {
+        p2SkinIndex = (p2SkinIndex + 1) % availableSkins.size();
+        updateSkinPreviews();
+        emit skinsChanged(availableSkins[p1SkinIndex], availableSkins[p2SkinIndex]);
+    });
+
     connect(p1UpBtn,    &QPushButton::clicked, this, [this]() { startRebind(WaitingFor::P1_Up, p1UpBtn); });
     connect(p1LeftBtn,  &QPushButton::clicked, this, [this]() { startRebind(WaitingFor::P1_Left, p1LeftBtn); });
     connect(p1RightBtn, &QPushButton::clicked, this, [this]() { startRebind(WaitingFor::P1_Right, p1RightBtn); });
@@ -203,4 +276,14 @@ void OptionsWidget::keyPressEvent(QKeyEvent *event) {
     waitingFor = WaitingFor::None;
     updateKeyButtonsText();
     emit controlsChanged(p1Controls, p2Controls);
+}
+
+void OptionsWidget::updateSkinPreviews() {
+    if (availableSkins.isEmpty()) return;
+
+    QPixmap p1Pix = AssetLibrary::getAsset(availableSkins[p1SkinIndex]);
+    p1SkinPreview->setPixmap(p1Pix.scaled(56, 56, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+
+    QPixmap p2Pix = AssetLibrary::getAsset(availableSkins[p2SkinIndex]);
+    p2SkinPreview->setPixmap(p2Pix.scaled(56, 56, Qt::KeepAspectRatio, Qt::SmoothTransformation));
 }
