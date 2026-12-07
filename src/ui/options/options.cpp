@@ -17,7 +17,7 @@ OptionsWidget::OptionsWidget(QWidget *parent) : QWidget(parent) {
     QVBoxLayout *layout = new QVBoxLayout(this);
     layout->setAlignment(Qt::AlignCenter);
 
-    backButton = new QPushButton("Back to main menu", this);
+    backButton = new QPushButton("Back", this);
     layout->addWidget(backButton);
 
     volumeValueLabel = new QLabel("Music Volume: 50%", this);
