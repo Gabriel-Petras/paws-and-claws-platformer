@@ -20,7 +20,8 @@ QDialog QLabel#titleLabel {
 
 MainMenu QPushButton,
 OptionsWidget QPushButton,
-QDialog QPushButton {
+QDialog QPushButton,
+GameWidget QPushButton {
     font-family: "Press Start 2P";
     font-size: 12px;
     color: #2B1406;
@@ -35,13 +36,15 @@ QDialog QPushButton {
 
 MainMenu QPushButton:hover,
 OptionsWidget QPushButton:hover,
-QDialog QPushButton:hover {
+QDialog QPushButton:hover,
+GameWidget QPushButton:hover {
     background-color: #FFA86B;
 }
 
 MainMenu QPushButton:pressed,
 OptionsWidget QPushButton:pressed,
-QDialog QPushButton:pressed {
+QDialog QPushButton:pressed,
+GameWidget QPushButton:pressed {
     background-color: #E07A34;
     border-top: 6px solid #9E4716;
     border-left: 4px solid #9E4716;
@@ -102,5 +105,12 @@ OptionsWidget QLabel, QDialog QLabel {
     font-family: "Press Start 2P";
     font-size: 12px;
     color: #2B1406;
+    background-color: transparent;
+}
+
+GameWidget QLabel {
+    font-family: "Press Start 2P";
+    font-size: 16px;
+    color: #FF944D;
     background-color: transparent;
 }
