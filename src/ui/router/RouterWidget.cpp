@@ -24,6 +24,8 @@ RouterWidget::RouterWidget() {
     bgMusic->play();
 
     connect(mainMenu, &MainMenu::startGame, this, [this] {
+        gameWidget->gameView->restartGame();
+        gameWidget->gameView->resumeGame();
         setCurrentWidget(gameWidget);
     });
 
@@ -32,11 +34,17 @@ RouterWidget::RouterWidget() {
     });
 
     connect(mainMenu, &MainMenu::openOptions, this, [this] {
+        optionsOpenedFromGame = false;
         setCurrentWidget(optionsWidget);
     });
 
     connect(optionsWidget, &OptionsWidget::backClicked, this, [this]() {
-        setCurrentWidget(mainMenu);
+        if (optionsOpenedFromGame) {
+            setCurrentWidget(gameWidget);
+            gameWidget->gameView->resumeGame();
+        } else {
+            setCurrentWidget(mainMenu);
+        }
     });
 
     // Promena jačine zvuka
@@ -55,5 +63,14 @@ RouterWidget::RouterWidget() {
 
     connect(optionsWidget, &OptionsWidget::skinsChanged, this, [this](eAsset p1Skin, eAsset p2Skin) {
         gameWidget->setSkins(p1Skin, p2Skin);
+    });
+
+    connect(gameWidget, &GameWidget::openOptions, this, [this] {
+        optionsOpenedFromGame = true;
+        setCurrentWidget(optionsWidget);
+    });
+
+    connect(gameWidget, &GameWidget::returnToMainMenu, this, [this]() {
+        setCurrentWidget(mainMenu);
     });
 }
