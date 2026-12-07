@@ -8,6 +8,12 @@
 #include <QFile>
 
 GameWidget::GameWidget() {
+   QFile styleFile(":/Styles/mainmenu.qss");
+   if (styleFile.open(QFile::ReadOnly | QFile::Text)) {
+      this->setStyleSheet(QString::fromUtf8(styleFile.readAll()));
+      styleFile.close();
+   }
+   
    const auto grid = new QGridLayout(this);
    const auto row = new QHBoxLayout(this);
    const auto rowWidget = new QWidget(this);
