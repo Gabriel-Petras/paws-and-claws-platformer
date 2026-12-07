@@ -1,0 +1,555 @@
+@startuml classes-uml
+top to bottom direction
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam nodesep 22
+skinparam ranksep 38
+skinparam packageStyle rectangle
+skinparam defaultFontName "Verdana"
+skinparam defaultFontSize 11
+
+title Paws & Claws Platformer — UML dijagram klasa
+
+package "ui" {
+  class MainWindow <<QMainWindow>> {
+    - ui : Ui::MainWindow*
+    + MainWindow(parent : QWidget* = nullptr)
+    + ~MainWindow()
+  }
+
+  class RouterWidget <<QStackedWidget>> {
+    - gameWidget : GameWidget*
+    - mainMenu : MainMenu*
+    - levelSelectWidget : LevelSelectWidget*
+    - levelEditorWidget : LevelEditorWidget*
+    + RouterWidget()
+    + showMainMenu()
+    + showLevelSelect()
+    + showGame(levelPath : QString)
+    + showEditor()
+  }
+
+  class MainMenu <<QWidget>> {
+    - buttonPlay : QPushButton*
+    - buttonLevels : QPushButton*
+    - buttonEditor : QPushButton*
+    - buttonQuit : QPushButton*
+    - buttonHowTo : QPushButton*
+    - buttonOptions : QPushButton*
+    - titleLabel : QLabel*
+    - tailTimer : QTimer*
+    - tailWagPosition : int
+    + MainMenu(parent : QWidget* = nullptr)
+    + startGame()
+    + openLevels()
+    + openEditor()
+    + openHowTo()
+    + openOptions()
+    + quit()
+    - setupClouds()
+    - drawGround(painter : QPainter&) : int
+    - drawDog(painter : QPainter&, groundY : int)
+    - setupTailAnimation()
+    # paintEvent(event : QPaintEvent*)
+  }
+
+  class LevelSelectWidget <<QWidget>> {
+    - levelList : QListWidget*
+    - backButton : QPushButton*
+    + LevelSelectWidget(parent : QWidget* = nullptr)
+    + setLevels(paths : QStringList)
+    + levelChosen(path : QString)
+    + back()
+  }
+
+  class GameWidget <<QWidget>> {
+    - menuButton : QPushButton*
+    - gameView : GameView*
+    - hud : GameHud*
+    + GameWidget(parent : QWidget* = nullptr)
+    + startLevel(levelPath : QString)
+    + menuRequested()
+  }
+
+  class GameHud <<QWidget>> {
+    - timerLabel : QLabel*
+    - scoreLabel : QLabel*
+    - pauseButton : QPushButton*
+    + GameHud(parent : QWidget* = nullptr)
+    + setTime(seconds : float)
+    + setScore(collected : int, total : int)
+    + pauseClicked()
+  }
+
+  class GameView <<QGraphicsView>> {
+    - timer : QTimer
+    - scene : QGraphicsScene*
+    - pressedKeys : QSet~int~
+    - game : Game*
+    - elementWidgets : std::vector~ElementWidget*~
+    + GameView(parent : QWidget* = nullptr)
+    + startLevel(levelPath : QString) : bool
+    + gameFinished(won : bool)
+    # keyPressEvent(e : QKeyEvent*)
+    # keyReleaseEvent(e : QKeyEvent*)
+    # focusOutEvent(e : QFocusEvent*)
+    - tick()
+  }
+
+  class ElementWidget <<QGraphicsPixmapItem>> {
+    # element : Element*
+    + ElementWidget(element : Element*)
+    + sync(frameData : FrameData)
+  }
+
+  class FrameData <<struct>> {
+    + currentFrame : int
+  }
+
+  class LevelEditorWidget <<QWidget>> {
+    - editor : LevelEditor*
+    - canvas : EditorCanvas*
+    - toolPalette : ToolPalette*
+    - layerPanel : QListWidget*
+    + LevelEditorWidget(parent : QWidget* = nullptr)
+    + openLevel(path : QString)
+    + saveLevel(path : QString)
+    + back()
+  }
+
+  class EditorCanvas <<QGraphicsView>> {
+    - editor : LevelEditor*
+    + EditorCanvas(editor : LevelEditor*, parent : QWidget* = nullptr)
+    + refresh()
+    # mousePressEvent(e : QMouseEvent*)
+    # mouseMoveEvent(e : QMouseEvent*)
+    # mouseReleaseEvent(e : QMouseEvent*)
+    # wheelEvent(e : QWheelEvent*)
+  }
+
+  class ToolPalette <<QWidget>> {
+    - toolButtons : QList~QToolButton*~
+    + ToolPalette(parent : QWidget* = nullptr)
+    + toolSelected(tool : EditorTool*)
+  }
+
+  class AssetLibrary {
+    - {static} eAssetToPath : QMap~eAsset, QString~
+    + {static} getAsset(asset : eAsset) : QPixmap
+  }
+}
+
+package "core" {
+  package "element" {
+      abstract class Element {
+        # body : b2Body*
+        # x : float
+        # y : float
+        # width : float
+        # height : float
+        + Element(x : float, y : float, width : float, height : float)
+        + ~Element()
+        + createBody(world : b2World*)
+        + destroyBody()
+        + getX() : float
+        + getY() : float
+        + getWidth() : float
+        + getHeight() : float
+        + getAngle() : float
+        + getType() : eElementType
+        + setPosition(x : float, y : float)
+      }
+
+      class Player {
+        + id : int
+        + inputState : InputState
+        + canJump : bool
+        + alive : bool
+        + atDoor : bool
+        + spawnPosition : b2Vec2
+        + Player(id : int, x : float, y : float)
+        + setVelocity(x : float, y : float)
+        + setVelocity(velocity : b2Vec2)
+        + getVelocity() : b2Vec2
+        + die()
+        + respawn()
+        + getType() : eElementType
+      }
+
+      class Block {
+        + Block(x : float, y : float, width : float, height : float)
+        + getType() : eElementType
+      }
+
+      class Ground {
+        + Ground(x : float, y : float, width : float, height : float)
+        + getType() : eElementType
+      }
+
+      class Hazard {
+        - hazardType : eHazardType
+        + Hazard(x : float, y : float, width : float, height : float, type : eHazardType)
+        + getHazardType() : eHazardType
+        + getType() : eElementType
+      }
+
+      class Door {
+        - open : bool
+        + Door(x : float, y : float, width : float, height : float)
+        + activate()
+        + deactivate()
+        + isOpen() : bool
+        + getType() : eElementType
+      }
+
+      class Lever {
+        - activated : bool
+        - targets : std::vector~Triggerable*~
+        + Lever(x : float, y : float)
+        + toggle()
+        + attach(target : Triggerable*)
+        + isActivated() : bool
+        + getType() : eElementType
+      }
+
+      class Button {
+        - pressedBy : int
+        - targets : std::vector~Triggerable*~
+        + Button(x : float, y : float, width : float, height : float)
+        + press(playerId : int)
+        + release(playerId : int)
+        + attach(target : Triggerable*)
+        + isPressed() : bool
+        + getType() : eElementType
+      }
+
+      class Collectible {
+        - collected : bool
+        + Collectible(x : float, y : float)
+        + collect()
+        + isCollected() : bool
+        + getType() : eElementType
+      }
+
+      abstract class InteractivePlatform {
+        # active : bool
+        + activate()
+        + deactivate()
+        + update()
+        + isActive() : bool
+      }
+
+      class MovingPlatform {
+        - start : b2Vec2
+        - end : b2Vec2
+        - speed : float
+        - progress : float
+        + MovingPlatform(start : b2Vec2, end : b2Vec2, width : float, height : float, speed : float)
+        + activate()
+        + deactivate()
+        + update()
+        + getType() : eElementType
+      }
+
+      class RotatingPlatform {
+        - angularSpeed : float
+        + RotatingPlatform(x : float, y : float, width : float, height : float, angularSpeed : float)
+        + activate()
+        + deactivate()
+        + update()
+        + getType() : eElementType
+      }
+
+      interface Triggerable {
+        + activate()
+        + deactivate()
+        + isActive() : bool
+      }
+
+      class InputState {
+        + up : bool
+        + left : bool
+        + right : bool
+        + InputState()
+      }
+
+      enum eElementType {
+        NotSet
+        Player
+        Hazard
+        Block
+        InteractivePlatform
+        Ground
+        Door
+        Lever
+        Button
+        Collectible
+      }
+
+      enum eHazardType {
+        Spikes
+        Water
+        Lava
+      }
+  }
+  package "level" {
+      class Level {
+        + name : QString
+        + width : int
+        + height : int
+        + spawnPoints : std::vector~b2Vec2~
+        - layers : std::vector~LevelLayer*~
+        + Level(name : QString, width : int, height : int)
+        + ~Level()
+        + addLayer(layer : LevelLayer*)
+        + getLayers() : std::vector~LevelLayer*~
+        + getElements() : std::vector~Element*~
+      }
+
+      abstract class LevelLayer {
+        # elements : std::vector~Element*~
+        + LevelLayer()
+        + ~LevelLayer()
+        + getType() : eLevelLayerType
+        + addElement(element : Element*)
+        + getElements() : std::vector~Element*~
+      }
+
+      class BlockLevelLayer {
+        + BlockLevelLayer()
+        + getType() : eLevelLayerType
+      }
+
+      class ObjectLevelLayer {
+        + ObjectLevelLayer()
+        + getType() : eLevelLayerType
+      }
+
+      class DecorationLevelLayer {
+        + DecorationLevelLayer()
+        + getType() : eLevelLayerType
+      }
+
+      class LevelLoader {
+        + {static} load(path : QString) : Level*
+      }
+
+      class LevelSerializer {
+        + {static} save(level : Level&, path : QString) : bool
+      }
+
+      enum eLevelLayerType {
+        NotSet
+        BlockLayer
+        ObjectLayer
+        DecorationLayer
+      }
+  }
+  package "game" {
+      class Game {
+        - world : b2World*
+        - level : Level*
+        - players : std::vector~Player*~
+        - state : eGameState
+        - collectedPoints : int
+        - totalPoints : int
+        - elapsedSeconds : float
+        + Game()
+        + ~Game()
+        + loadLevel(path : QString) : bool
+        + update()
+        + restart()
+        + pause()
+        + resume()
+        + getPlayers() : std::vector~Player*~
+        + getState() : eGameState
+        + isComplete() : bool
+        + getCollectedPoints() : int
+        + getTotalPoints() : int
+        + getElapsedTime() : float
+      }
+
+      class GameWorldContactListener {
+        + GameWorldContactListener()
+        + BeginContact(contact : b2Contact*)
+        + EndContact(contact : b2Contact*)
+        + PreSolve(contact : b2Contact*, oldManifold : b2Manifold*)
+        - resolve(player : Player*, other : Element*)
+      }
+
+      enum eGameState {
+        Menu
+        Playing
+        Paused
+        Won
+        Lost
+      }
+  }
+  package "editor" {
+      class LevelEditor {
+        - level : Level*
+        - currentLayer : LevelLayer*
+        - tool : EditorTool*
+        + LevelEditor()
+        + ~LevelEditor()
+        + newLevel(width : int, height : int)
+        + load(path : QString) : bool
+        + save(path : QString) : bool
+        + setLayer(layer : LevelLayer*)
+        + setTool(tool : EditorTool*)
+        + place(x : float, y : float)
+        + erase(x : float, y : float)
+        + undo()
+        + redo()
+        + validate() : ValidationResult
+        + getLevel() : Level*
+      }
+
+      abstract class EditorTool {
+        + onPress(x : float, y : float)
+        + onDrag(x : float, y : float)
+        + onRelease(x : float, y : float)
+      }
+
+      class BlockTool {
+      }
+
+      class ObjectTool {
+        - objectType : eElementType
+        + setObjectType(type : eElementType)
+      }
+
+      class EraseTool {
+      }
+
+      class SelectTool {
+      }
+
+      class ValidationResult <<struct>> {
+        + valid : bool
+        + messages : std::vector~QString~
+      }
+  }
+  package "asset" {
+      enum eAsset {
+        NotSet
+        Block
+        BlockBottomCenter
+        BlockBottomLeft
+        BlockBottomRight
+        BlockCenter1
+        BlockCenter2
+        BlockCenterLeft
+        BlockCenterRight
+        BlockPlatformCenter
+        BlockPlatformLeft
+        BlockPlatformRight
+        BlockTopCenter
+        BlockTopLeft
+        BlockTopRight
+      }
+  }
+}
+
+package "spoljne biblioteke" {
+  class b2World <<external>>
+  class b2Body <<external>>
+  class b2ContactListener <<external>>
+
+  class b2Vec2 <<external>> {
+    + x : float32
+    + y : float32
+  }
+
+}
+
+MainWindow *-- "1" RouterWidget
+
+RouterWidget *-- "1" MainMenu
+RouterWidget *-- "1" LevelSelectWidget
+RouterWidget *-- "1" GameWidget
+RouterWidget *-- "1" LevelEditorWidget
+
+
+GameWidget *-- "1" GameView
+GameWidget *-- "1" GameHud
+
+GameView *-- "1" Game
+GameView o-- "0..*" ElementWidget : elementWidgets
+GameView --> AssetLibrary : assetLibrary
+GameView ..> FrameData : prosleđuje
+
+ElementWidget --> "1" Element : element
+ElementWidget ..> AssetLibrary : getAsset()
+ElementWidget ..> FrameData : sync()
+
+LevelEditorWidget *-- "1" EditorCanvas
+LevelEditorWidget *-- "1" ToolPalette
+LevelEditorWidget --> "1" LevelEditor : editor
+
+EditorCanvas --> "1" LevelEditor : editor
+
+
+AssetLibrary ..> eAsset : ključ
+
+Element <|-- Player
+Element <|-- Block
+Element <|-- Ground
+Element <|-- Hazard
+Element <|-- Door
+Element <|-- Lever
+Element <|-- Button
+Element <|-- Collectible
+Element <|-- InteractivePlatform
+
+InteractivePlatform <|-- MovingPlatform
+InteractivePlatform <|-- RotatingPlatform
+
+Triggerable <|.. Door
+Triggerable <|.. InteractivePlatform
+
+Lever --> "0..*" Triggerable : targets
+Button --> "0..*" Triggerable : targets
+
+Player *-- "1" InputState : inputState
+
+Level "1" *-- "1..*" LevelLayer : layers
+LevelLayer "1" *-- "0..*" Element : elements
+
+LevelLayer <|-- BlockLevelLayer
+LevelLayer <|-- ObjectLevelLayer
+LevelLayer <|-- DecorationLevelLayer
+
+Game "1" *-- "1" Level : level
+Game "1" *-- "2" Player : players
+Game --> b2World : world
+Game ..> GameWorldContactListener : postavlja
+Game ..> LevelLoader : koristi
+
+GameWorldContactListener --|> b2ContactListener
+GameWorldContactListener ..> Player : menja stanje
+GameWorldContactListener ..> Element : kontakti
+
+Element --> b2Body : body
+Element ..> eElementType : getType()
+Hazard ..> eHazardType : getHazardType()
+Game ..> eGameState : state
+LevelLayer ..> eLevelLayerType : getType()
+
+LevelLoader ..> Level : stvara
+LevelSerializer ..> Level : čita
+
+LevelEditor *-- "1" Level : level
+LevelEditor --> "1" EditorTool : tool
+LevelEditor --> "0..1" LevelLayer : currentLayer
+LevelEditor ..> LevelLoader : učitava
+LevelEditor ..> LevelSerializer : čuva
+LevelEditor ..> ValidationResult : validate()
+
+EditorTool <|-- BlockTool
+EditorTool <|-- ObjectTool
+EditorTool <|-- EraseTool
+EditorTool <|-- SelectTool
+
+
+@enduml

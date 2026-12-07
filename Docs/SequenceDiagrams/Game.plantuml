@@ -1,0 +1,64 @@
+@startuml Game
+title Game
+autonumber
+hide footbox
+skinparam shadowing false
+skinparam maxMessageSize 140
+skinparam ParticipantPadding 10
+skinparam sequenceMessageAlign left
+skinparam defaultFontName "Verdana"
+skinparam defaultFontSize 11
+
+actor "Player" as P
+participant "GameWidget" as GW
+participant "Game" as G
+
+P -> GW : opens the game
+GW -> G : starts a new game
+G -> G : loads the level
+G -> G : places the characters
+G --> GW : game is ready
+GW -> GW : shows the level
+
+loop every frame
+  P -> GW : presses or releases a control
+  GW -> G : sends the current controls
+  G -> G : moves the characters
+  G -> G : applies gravity and handles collisions
+  G -> G : collects points and checks the exit
+  G --> GW : returns the updated game state
+  GW -> GW : draws the new frame
+end
+
+alt the level is won
+  G --> GW : reports a win
+else the level is lost
+  G --> GW : reports a loss
+end
+
+GW -> P : shows the result
+
+alt restart
+  P -> GW : chooses restart
+  GW -> G : restarts the level
+  G -> G : resets the characters and the level
+  GW -> GW : shows the level again
+else back to main menu
+  P -> GW : chooses main menu
+  GW -> GW : closes the game
+end
+
+opt the player opens the in-game menu
+  P -> GW : opens the menu
+  GW -> GW : pauses the game
+  GW -> P : shows restart and back to level select
+  alt restart
+    P -> GW : chooses restart
+    GW -> G : restarts the level
+  else back to level select
+    P -> GW : chooses back to level select
+    GW -> GW : closes the game
+  end
+end
+
+@enduml
