@@ -8,7 +8,7 @@
 #include <QFile>
 
 GameWidget::GameWidget() {
-   QFile styleFile(":/Styles/mainmenu.qss");
+   QFile styleFile(":/Styles/options.qss");
    if (styleFile.open(QFile::ReadOnly | QFile::Text)) {
       this->setStyleSheet(QString::fromUtf8(styleFile.readAll()));
       styleFile.close();
@@ -65,7 +65,7 @@ GameWidget::GameWidget() {
       pauseDialog.setFixedSize(320, 360);
       pauseDialog.setAttribute(Qt::WA_StyledBackground, true);
 
-      QFile styleFile(":/Styles/mainmenu.qss");
+      QFile styleFile(":/Styles/options.qss");
       if (styleFile.open(QFile::ReadOnly | QFile::Text)) {
          pauseDialog.setStyleSheet(QString::fromUtf8(styleFile.readAll()));
          styleFile.close();

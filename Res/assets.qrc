@@ -17,6 +17,7 @@
     <file alias="Fonts/PressStart2P-Regular.ttf">../Resources/Fonts/PressStart2P-Regular.ttf</file>
     <file alias="music.mp3">../Resources/music.mp3</file>
     <file alias="Styles/mainmenu.qss">../Resources/Styles/mainmenu.qss</file>
+    <file alias="Styles/options.qss">../Resources/Styles/options.qss</file>
     <file alias="Tiles/0.png">../Resources/Tiles/0.png</file>
     <file alias="Tiles/1.png">../Resources/Tiles/1.png</file>
     <file alias="Tiles/2.png">../Resources/Tiles/2.png</file>

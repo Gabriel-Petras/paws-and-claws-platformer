@@ -9,6 +9,7 @@ class StyleLibrary {
 private:
     const inline static QMap<eStyle, QString> eStyleToQString = QMap<eStyle, QString>{
         { eStyle::Mainmenu, QString(":/Styles/mainmenu.qss")},
+        { eStyle::Options,  QString(":/Styles/options.qss")},
     };
 
 public:

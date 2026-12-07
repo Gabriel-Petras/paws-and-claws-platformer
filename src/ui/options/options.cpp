@@ -5,7 +5,7 @@
 
 OptionsWidget::OptionsWidget(QWidget *parent) : QWidget(parent) {
     setAttribute(Qt::WA_StyledBackground, true);
-    QFile styleFile(":/Styles/mainmenu.qss");
+    QFile styleFile(":/Styles/options.qss");
     if (styleFile.open(QFile::ReadOnly | QFile::Text)) {
         this->setStyleSheet(QString::fromUtf8(styleFile.readAll()));
         styleFile.close();
