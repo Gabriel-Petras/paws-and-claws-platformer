@@ -27,6 +27,10 @@ public:
             gameView->setSkins(p1Skin, p2Skin);
         }
     }
+
+signals:
+    void returnToMainMenu();
+    void openOptions();
 };
 
 #endif
