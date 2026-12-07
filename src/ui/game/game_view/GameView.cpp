@@ -79,7 +79,7 @@ GameView::GameView(QWidget* parent) : QGraphicsView(parent){
 
     timer.setTimerType(Qt::TimerType::PreciseTimer);
     connect(&timer, &QTimer::timeout, this, &GameView::tick);
-    timer.start(targetFrameTime);
+    //timer.start(targetFrameTime);
 }
 
 void GameView::keyPressEvent(QKeyEvent *e) {
@@ -134,6 +134,9 @@ void GameView::tick(){
     accumulator += targetFrameTime;
     frames++;
     game->update();
+
+    int totalSeconds = static_cast<int>(accumulator / 1000.0);
+    emit timeUpdated(totalSeconds);
 
     FrameData data{};
     data.currentFrame = frames;
