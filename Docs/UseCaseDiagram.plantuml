@@ -1,0 +1,57 @@
+@startuml UseCaseDiagram
+left to right direction
+skinparam shadowing false
+skinparam nodesep 24
+skinparam ranksep 55
+skinparam defaultFontName "Verdana"
+skinparam defaultFontSize 12
+
+title Paws & Claws Platformer
+
+actor "User" as USER
+
+usecase "Main Menu" as MAIN
+usecase "Level Select" as SELECT
+usecase "Level Editor" as EDITOR
+usecase "Options" as OPTIONS
+usecase "Quit" as QUIT
+
+usecase "Campaign" as CAMPAIGN
+usecase "Custom" as CUSTOM
+usecase "Game" as GAME
+
+usecase "Volume Slider" as VOLUME
+usecase "Mute" as MUTE
+usecase "Character Select" as CHARACTER
+usecase "Input Remapper" as INPUT
+
+usecase "Save" as SAVE
+usecase "Save As" as SAVEAS
+usecase "Edit" as EDIT
+usecase "Tools" as TOOLS
+usecase "Brushes" as BRUSHES
+usecase "Add Layer" as ADDLAYER
+
+USER --> MAIN
+MAIN --> SELECT
+MAIN --> EDITOR
+MAIN --> OPTIONS
+MAIN --> QUIT
+
+SELECT --> CAMPAIGN
+SELECT --> CUSTOM
+CAMPAIGN --> GAME
+CUSTOM --> GAME
+
+OPTIONS --> VOLUME
+OPTIONS --> MUTE
+OPTIONS --> CHARACTER
+OPTIONS --> INPUT
+
+EDITOR --> SAVE
+EDITOR --> SAVEAS
+EDITOR --> EDIT
+EDIT --> TOOLS
+EDIT --> BRUSHES
+EDIT --> ADDLAYER
+@enduml

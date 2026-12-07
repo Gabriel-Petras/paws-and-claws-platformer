@@ -1,0 +1,345 @@
+======================================================================
+PAWS & CLAWS PLATFORMER
+Opisi važnijih slučajeva upotrebe
+======================================================================
+
+Dokument opisuje šta korisnik radi i kako sistem reaguje u važnijim
+slučajevima upotrebe. Za svaki slučaj dati su kratak opis, akteri,
+preduslovi, postuslovi, osnovni tok, alternativni tokovi i specijalni
+zahtevi. Dijagram slučajeva upotrebe nalazi se u UseCaseDiagram.uml, a
+dijagrami sekvenci u SequenceDiagrams.plantuml.
+
+Akteri:
+  – Igrač 1
+  – Igrač 2
+  – Dizajner nivoa
+
+Pregled:
+  UC1  Igranje nivoa
+  UC2  Podešavanje opcija
+  UC3  Izbor nivoa
+  UC4  Uređivanje nivoa
+  UC5  Čuvanje nivoa i izlaz iz editora
+
+Pomoćni slučajevi upotrebe (obrađeni kroz opise):
+  – izbor kampanjskog ili custom nivoa
+  – pokretanje nivoa
+  – kretanje levo/desno i skok
+  – pobeda, poraz i restart nivoa
+  – otvaranje menija nivoa i povratak na izbor nivoa ili u glavni meni
+  – izbor skinova, promena jačine muzike i isključivanje muzike
+  – izbor alata i brush-a, crtanje tile-ova i upravljanje slojevima
+  – čuvanje nivoa na novu lokaciju i izlaz iz editora
+  – prikaz uputstva za igru i izlaz iz igre
+
+
+======================================================================
+UC1: Igranje nivoa
+======================================================================
+
+• Kratak opis:
+  Igrač 1 i Igrač 2 igraju izabrani nivo; svaki upravlja svojim
+  likom. Nivo se završava pobedom ili porazom. U svakom trenutku bilo
+  koji igrač može da otvori meni nivoa i restartuje nivo ili se vrati na
+  izbor nivoa. Po završetku nivoa mogu da restartuju nivo ili se vrate
+  u glavni meni.
+
+• Akteri:
+  – Igrač 1
+  – Igrač 2
+
+• Preduslovi:
+  – Aplikacija je pokrenuta i prikazan je glavni meni.
+  – Igrači su izabrali nivo na ekranu za izbor nivoa.
+  – Izabrani nivo može da se učita.
+
+• Postuslovi:
+  – Nivo je učitan i prikazan.
+  – Oba lika su na početnim pozicijama i mogu da se kreću.
+  – Nivo je završen (pobeda ili poraz) ili su igrači izašli iz nivoa.
+  – Ako je nivo kampanjski, napredak igrača je ažuriran (pređen nivo,
+    najbolje vreme i sakupljeni poeni).
+
+• Osnovni tok:
+  1. Igrač 1 ili Igrač 2 klikne „Start” na ekranu za izbor nivoa.
+  2. Aplikacija učitava izabrani nivo i prikazuje ga.
+  3. Aplikacija postavlja dva lika na početne pozicije.
+  4. Igrači upravljaju likovima:
+     4.1. Igrač 1 upravlja prvim likom (levo, desno i skok).
+     4.2. Igrač 2 upravlja drugim likom (levo, desno i skok).
+  5. Aplikacija prikazuje kretanje likova, gravitaciju i sudare sa
+     okolinom.
+  6. Igrači skupljaju poene i vode oba lika ka izlazu.
+  7. Aplikacija proverava da li je nivo završen:
+     7.1. Pobeda: oba lika su stigla do izlaza i svi poeni su sakupljeni.
+     7.2. Poraz: oba lika su izgubila sve živote ili pala u opasnost.
+  8. Kada je nivo završen, prikazuje se poruka o pobedi ili porazu.
+  9. Igrači biraju „Restart” ili „Back to main menu”.
+  10. Aplikacija restartuje nivo ili prikazuje glavni meni.
+  11. Slučaj upotrebe se završava.
+
+• Alternativni tokovi:
+  – A1: Igrač 1 ili Igrač 2 tokom igre klikne „Menu”. Prikazuje se meni
+    sa opcijama „Restart level” i „Back to level select”. Igra je
+    pauzirana dok je meni otvoren.
+    A1.1. „Restart level” pokreće nivo iz početka.
+    A1.2. „Back to level select” prikazuje ekran za izbor nivoa.
+  – A2: Pobeda. Prikazuje se poruka sa opcijama „Restart” i
+    „Back to main menu”. „Restart” pokreće nivo iz početka, a
+    „Back to main menu” prikazuje glavni meni.
+  – A3: Poraz. Prikazuje se ista poruka kao u A2; „Restart” pokreće
+    nivo iz početka.
+  – A4: Nivo ne može da se učita. Aplikacija prikazuje poruku o grešci
+    i vraća igrače na izbor nivoa.
+  – A5: Prozor igre izgubi fokus. Likovi prestaju da se kreću dok se
+    igrači ne vrate u prozor igre.
+
+• Specijalni zahtevi:
+  – Oba lika se kontrolišu istovremeno.
+  – Prikaz nivoa se prilagođava veličini prozora.
+  – Pobeda i poraz se prikazuju odmah kada su ispunjeni uslovi.
+  – Igra je pauzirana dok je otvoren meni nivoa ili poruka o završetku.
+
+
+======================================================================
+UC2: Podešavanje opcija
+======================================================================
+
+• Kratak opis:
+  Igrač 1 i Igrač 2 otvaraju opcije, biraju izgled svojih likova,
+  podešavaju jačinu muzike, uključuju ili isključuju muziku i vraćaju se
+  u glavni meni.
+
+• Akteri:
+  – Igrač 1
+  – Igrač 2
+
+• Preduslovi:
+  – Aplikacija je pokrenuta i prikazan je glavni meni.
+
+• Postuslovi:
+  – Izabrani skinovi su primenjeni na likove.
+  – Jačina muzike i stanje isključenosti muzike su primenjeni.
+  – Postavke su zapamćene za sledeće pokretanje aplikacije.
+  – Prikazan je glavni meni.
+
+• Osnovni tok:
+  1. Igrač 1 ili Igrač 2 klikne „Options” u glavnom meniju.
+  2. Aplikacija prikazuje ekran opcija sa izborom skinova, klizačem
+     jačine muzike, opcijom „Mute Music” i dugmetom „Back to main menu”.
+  3. Igrač 1 ili Igrač 2 klikne „Player skins”.
+  4. Aplikacija prikazuje dostupne skinove.
+  5. Igrači biraju skinove za svoje likove i potvrđuju izbor.
+  6. Aplikacija primenjuje izabrane skinove.
+  7. Bilo koji igrač pomera klizač jačine muzike.
+  8. Aplikacija odmah menja jačinu muzike i prikazuje novu vrednost.
+  9. Bilo koji igrač označi „Mute Music”.
+  10. Aplikacija isključuje muziku i onemogućava klizač jačine.
+  11. Bilo koji igrač klikne „Back to main menu”.
+  12. Aplikacija pamti postavke i prikazuje glavni meni.
+  13. Slučaj upotrebe se završava.
+
+• Alternativni tokovi:
+  – A1: Igrači otkažu izbor skina. Zadržavaju se prethodni skinovi i tok
+    se nastavlja od koraka 7.
+  – A2: Jačina muzike je na nuli. Muzika se ne čuje, ali klizač ostaje
+    aktivan.
+  – A3: Muzika se ponovo uključi. Klizač se ponovo omogućava, a muzika
+    se čuje na podešenoj jačini.
+  – A4: Postavke ne mogu da se sačuvaju. Aplikacija prikazuje poruku o
+    grešci; promene ostaju primenjene do kraja rada aplikacije.
+  – A5: Sačuvane postavke ne postoje ili nisu ispravne. Aplikacija
+    koristi podrazumevane postavke.
+
+• Specijalni zahtevi:
+  – Promene jačine i isključivanje muzike primenjuju se odmah, bez
+    dodatne potvrde.
+  – Kada je muzika isključena, klizač jačine je onemogućen.
+  – Muzika svira u petlji i nastavlja da svira i posle povratka u glavni
+    meni.
+  – Izabrani skinovi važe za oba lika.
+
+
+======================================================================
+UC3: Izbor nivoa
+======================================================================
+
+• Kratak opis:
+  Igrač 1 i Igrač 2 otvaraju ekran za izbor nivoa, biraju između
+  kampanjskih i custom nivoa, pregledaju detalje izabranog nivoa i
+  pokreću ga ili se vraćaju u glavni meni.
+
+• Akteri:
+  – Igrač 1
+  – Igrač 2
+
+• Preduslovi:
+  – Aplikacija je pokrenuta i prikazan je glavni meni.
+
+• Postuslovi:
+  – Izabrani nivo je pokrenut, ili
+  – igrači su ostali na ekranu za izbor nivoa, ili
+  – igrači su se vratili u glavni meni.
+
+• Osnovni tok:
+  1. Igrač 1 ili Igrač 2 klikne „Levels” u glavnom meniju.
+  2. Aplikacija prikazuje ekran za izbor nivoa.
+  3. Aplikacija učitava napredak igrača.
+  4. Aplikacija prikazuje dve grupe nivoa: „Campaign” i „Custom”.
+  5. Igrači biraju „Campaign”.
+  6. Aplikacija prikazuje kampanjske nivoe. Za svaki nivo se vidi da li
+     je zaključan, da li je pređen i koje je najbolje vreme.
+  7. Igrači biraju nivo iz liste.
+  8. Aplikacija prikazuje detalje izabranog nivoa.
+  9. Igrač 1 ili Igrač 2 klikne „Start”.
+  10. Aplikacija pokreće izabrani nivo.
+  11. Slučaj upotrebe se završava.
+
+• Alternativni tokovi:
+  – A1: Igrači biraju „Custom”, ali nema sačuvanih custom nivoa.
+    Prikazuje se poruka „Nema sačuvanih nivoa” i igrači ostaju na
+    ekranu.
+  – A2: Igrači pokušaju da pokrenu zaključan kampanjski nivo. Prikazuje
+    se poruka da je nivo zaključan i nivo se ne pokreće.
+  – A3: Custom nivo je neispravan. Nivo se označava kao neispravan i ne
+    može da se pokrene; prikazuje se poruka o grešci.
+  – A4: Napredak igrača ne postoji ili nije ispravan. Aplikacija koristi
+    početno stanje u kome je prvi kampanjski nivo otključan.
+  – A5: Igrač 1 ili Igrač 2 klikne „Back to main menu”. Aplikacija
+    prikazuje glavni meni.
+
+• Specijalni zahtevi:
+  – Kampanjski nivoi su uvek dostupni u aplikaciji.
+  – Custom nivoi su dostupni ako su ih igrači prethodno sačuvali.
+  – Zaključani nivoi se prikazuju, ali se ne mogu pokrenuti.
+  – Neispravni custom nivoi ne smeju da prekinu rad aplikacije.
+  – Lista nivoa je sortirana po rednom broju, odnosno nazivu.
+
+
+======================================================================
+UC4: Uređivanje nivoa
+======================================================================
+
+• Kratak opis:
+  Dizajner otvara editor nivoa i uređuje nivo: bira alat, bira brush,
+  crta tile-ove, pravi slojeve, bira njihov tip, selektuje ih i briše.
+  Sve izmene se odmah prikazuju na platnu.
+
+• Akteri:
+  – Dizajner nivoa
+
+• Preduslovi:
+  – Aplikacija je pokrenuta i prikazan je glavni meni.
+  – Editor je otvoren i u njemu postoji nivo (novi ili učitani).
+  – Postoji bar jedan sloj ili je moguće napraviti novi.
+
+• Postuslovi:
+  – Nivo je izmenjen: dodat, promenjen ili uklonjen tile, objekat ili
+    dekoracija.
+  – Platno prikazuje izmene.
+  – Nivo je označen kao izmenjen i nije sačuvan.
+
+• Osnovni tok:
+  1. Dizajner klikne „Level editor” u glavnom meniju.
+  2. Aplikacija prikazuje editor sa platnom, paletom alata, paletom
+     brush-eva i panelom slojeva.
+  3. Dizajner bira alat: olovku za crtanje, gumicu ili selekciju.
+  4. Ako je izabrao olovku, dizajner bira brush:
+     4.1. Pločicu za zemlju (trava, zemlja, kamen ili pečurka).
+     4.2. Objekat (blok).
+     4.3. Dekoraciju (mahovina).
+  5. Dizajner crta po platnu:
+     5.1. Pritisne i vuče mišem po platnu.
+     5.2. Aplikacija postavlja izabrani tile u aktivni sloj.
+     5.3. Prikaz se odmah osvežava.
+  6. Ako je izabrao gumicu, klikom uklanja tile iz aktivnog sloja.
+  7. Ako je izabrao selekciju, klikom bira element i vidi njegove
+     detalje.
+  8. Dizajner upravlja slojevima:
+     8.1. Pravi novi sloj.
+     8.2. Bira tip sloja: zemlja, objekti ili dekoracija.
+     8.3. Selektuje sloj koji želi da uređuje.
+     8.4. Briše izabrani sloj.
+  9. Dizajner nastavlja sa izmenama dok ne sačuva nivo ili izađe iz
+     editora (UC5).
+  10. Slučaj upotrebe se završava.
+
+• Alternativni tokovi:
+  – A1: Nema aktivnog sloja. Crtanje je onemogućeno i prikazuje se
+    poruka da dizajner prvo izabere ili napravi sloj.
+  – A2: Klik je van granica nivoa. Izmena se ignoriše.
+  – A3: Nevažeći tip sloja ili greška pri pravljenju sloja. Prikazuje se
+    poruka i nivo ostaje nepromenjen.
+  – A4: Dizajner obriše poslednji sloj. Sloj se briše, a crtanje ostaje
+    onemogućeno dok se ne napravi novi sloj.
+  – A5: Dizajner klikne na prazan tile ili nepostojeći element.
+    Selekcija se poništava bez promene nivoa.
+  – A6: Dizajner klikne „Exit” sa nesačuvanim izmenama. Prelazi se na
+    UC5, gde bira da li da sačuva izmene.
+
+• Specijalni zahtevi:
+  – Tile-ovi se poravnavaju na mrežu.
+  – U svakom trenutku su aktivni tačno jedan alat i jedan sloj.
+  – Brush odgovara tipu aktivnog sloja.
+  – Izmene su vidljive odmah, bez posebnog osvežavanja.
+
+
+======================================================================
+UC5: Čuvanje nivoa i izlaz iz editora
+======================================================================
+
+• Kratak opis:
+  Dizajner čuva nivo, bira novu lokaciju i ime za nivo ili izlazi iz
+  editora. Ako postoje nesačuvane izmene, pre izlaska bira da li da ih
+  sačuva, odbaci ili da se vrati u editor.
+
+• Akteri:
+  – Dizajner nivoa
+
+• Preduslovi:
+  – Editor je otvoren i u njemu postoji nivo.
+  – Dizajner ima pristup mestu na kome nivo može da se sačuva.
+
+• Postuslovi:
+  – Nivo je sačuvan na izabranoj lokaciji, ili
+  – izmene su odbačene i editor je zatvoren, ili
+  – dizajner je ostao u editoru.
+  – Posle uspešnog čuvanja, nivo može ponovo da se otvori i pokrene.
+
+• Osnovni tok:
+  1. Dizajner klikne „Save” ili „Save as”.
+  2. Ako je kliknuo „Save” i nivo već ima lokaciju, nivo se čuva na tu
+     lokaciju.
+  3. Ako je kliknuo „Save as” ili nivo još nema lokaciju, prikazuje se
+     dijalog za izbor lokacije i imena nivoa.
+  4. Dizajner bira lokaciju i ime i potvrđuje.
+  5. Aplikacija proverava da li je nivo ispravan.
+  6. Ako je nivo ispravan, aplikacija ga čuva.
+  7. Aplikacija prikazuje poruku da je nivo sačuvan.
+  8. Dizajner može da nastavi sa radom ili da klikne „Exit”.
+  9. Ako ima nesačuvanih izmena, prikazuje se poruka sa opcijama
+     „Save”, „Discard” i „Cancel”.
+  10. „Save” čuva izmene, „Discard” ih odbacuje, a „Cancel” vraća
+      dizajnera u editor.
+  11. Ako je izlaz potvrđen, prikazuje se glavni meni.
+  12. Slučaj upotrebe se završava.
+
+• Alternativni tokovi:
+  – A1: Dizajner otkaže dijalog za izbor lokacije. Nivo ostaje u
+    prethodnom stanju i tok se završava bez promene.
+  – A2: Nivo ne može da se sačuva. Aplikacija prikazuje poruku o grešci;
+    izmene ostaju u editoru.
+  – A3: Nivo nije ispravan. Prikazuje se lista problema i čuvanje se
+    prekida.
+  – A4: Dizajner izabere „Discard” pri izlasku. Izmene se odbacuju i
+    prikazuje se glavni meni.
+  – A5: Dizajner izabere „Cancel” pri izlasku. Ostaje u editoru sa svim
+    izmenama.
+  – A6: Dizajner klikne „Exit” bez izmena. Editor se zatvara direktno,
+    bez dodatne poruke.
+
+• Specijalni zahtevi:
+  – Sačuvan nivo može ponovo da se otvori u editoru.
+  – Sačuvan nivo može da se pokrene kao custom nivo.
+  – Neispravan nivo se ne čuva.
+  – Čuvanje ne sme da ostavi delimično sačuvan nivo.

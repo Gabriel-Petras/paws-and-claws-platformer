@@ -3,6 +3,7 @@
 
 #include <QGraphicsPixmapItem>
 #include "core/element/Element.h"
+#include "ui/asset_library/eAsset.h"
 
 struct FrameData {
     int currentFrame;
@@ -15,6 +16,7 @@ public:
     ElementWidget(Element* element);
     void sync();
     void sync(FrameData frameData);
+    void setAsset(eAsset asset);
 };
 
 #endif

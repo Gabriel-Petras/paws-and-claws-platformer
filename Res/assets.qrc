@@ -17,6 +17,18 @@
     <file alias="Fonts/PressStart2P-Regular.ttf">../Resources/Fonts/PressStart2P-Regular.ttf</file>
     <file alias="music.mp3">../Resources/music.mp3</file>
     <file alias="Styles/mainmenu.qss">../Resources/Styles/mainmenu.qss</file>
+    <file alias="Styles/options.qss">../Resources/Styles/options.qss</file>
+    <file alias="Tiles/0.png">../Resources/Tiles/0.png</file>
+    <file alias="Tiles/1.png">../Resources/Tiles/1.png</file>
+    <file alias="Tiles/2.png">../Resources/Tiles/2.png</file>
+    <file alias="Tiles/3.png">../Resources/Tiles/3.png</file>
+    <file alias="Tiles/4.png">../Resources/Tiles/4.png</file>
+    <file alias="Tiles/5.png">../Resources/Tiles/5.png</file>
+    <file alias="Tiles/6.png">../Resources/Tiles/6.png</file>
+    <file alias="Tiles/7.png">../Resources/Tiles/7.png</file>
+    <file alias="Tiles/8.png">../Resources/Tiles/8.png</file>
+    <file alias="Tiles/9.png">../Resources/Tiles/9.png</file>
+    <file alias="Tiles/diamond.png">../Resources/Tiles/diamond.png</file>
     <file alias="Tiles/dirt-bottom-center.png">../Resources/Tiles/dirt-bottom-center.png</file>
     <file alias="Tiles/dirt-bottom-left.png">../Resources/Tiles/dirt-bottom-left.png</file>
     <file alias="Tiles/dirt-bottom-right.png">../Resources/Tiles/dirt-bottom-right.png</file>
@@ -51,6 +63,9 @@
     <file alias="Tiles/leafs-top.png">../Resources/Tiles/leafs-top.png</file>
     <file alias="Tiles/leafs-vertical-center.png">../Resources/Tiles/leafs-vertical-center.png</file>
     <file alias="Tiles/leafs.png">../Resources/Tiles/leafs.png</file>
+    <file alias="Tiles/lever-left.png">../Resources/Tiles/lever-left.png</file>
+    <file alias="Tiles/lever-mid.png">../Resources/Tiles/lever-mid.png</file>
+    <file alias="Tiles/lever-right.png">../Resources/Tiles/lever-right.png</file>
     <file alias="Tiles/metal-circle.png">../Resources/Tiles/metal-circle.png</file>
     <file alias="Tiles/metal-warning.png">../Resources/Tiles/metal-warning.png</file>
     <file alias="Tiles/metal.png">../Resources/Tiles/metal.png</file>
@@ -58,9 +73,16 @@
     <file alias="Tiles/mushroom-center.png">../Resources/Tiles/mushroom-center.png</file>
     <file alias="Tiles/mushroom-left.png">../Resources/Tiles/mushroom-left.png</file>
     <file alias="Tiles/mushroom-right.png">../Resources/Tiles/mushroom-right.png</file>
+    <file alias="Tiles/mushroom-stem.png">../Resources/Tiles/mushroom-stem.png</file>
     <file alias="Tiles/orange-grass-center.png">../Resources/Tiles/orange-grass-center.png</file>
     <file alias="Tiles/orange-grass-left.png">../Resources/Tiles/orange-grass-left.png</file>
     <file alias="Tiles/orange-grass-right.png">../Resources/Tiles/orange-grass-right.png</file>
     <file alias="Tiles/orange-grass.png">../Resources/Tiles/orange-grass.png</file>
+    <file alias="Tiles/red-flag-0.png">../Resources/Tiles/red-flag-0.png</file>
+    <file alias="Tiles/red-flag-1.png">../Resources/Tiles/red-flag-1.png</file>
+    <file alias="Tiles/sign-arrow-left.png">../Resources/Tiles/sign-arrow-left.png</file>
+    <file alias="Tiles/sign-arrow-right.png">../Resources/Tiles/sign-arrow-right.png</file>
+    <file alias="Tiles/sign.png">../Resources/Tiles/sign.png</file>
+    <file alias="Tiles/spikes.png">../Resources/Tiles/spikes.png</file>
   </qresource>
 </RCC>

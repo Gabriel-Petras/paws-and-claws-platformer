@@ -1,0 +1,112 @@
+OptionsWidget, QDialog {
+    background: qlineargradient(
+        x1: 0, y1: 0,
+        x2: 0, y2: 1,
+        stop: 0.0 #5BAEE8,
+        stop: 0.25 #7EC8F2,
+        stop: 1.0 #A8DCFA
+    );
+}
+
+OptionsWidget QLabel#titleLabel,
+QDialog QLabel#titleLabel {
+    font-family: "Press Start 2P";
+    font-size: 50px;
+    color: #FFFDF7;
+    background-color: transparent;
+    padding-bottom: 16px;
+}
+
+OptionsWidget QPushButton,
+QDialog QPushButton,
+GameWidget QPushButton {
+    font-family: "Press Start 2P";
+    font-size: 12px;
+    color: #2B1406;
+    background-color: #FF944D;
+    border-top: 4px solid #FFC285;
+    border-left: 4px solid #FFC285;
+    border-right: 4px solid #9E4716;
+    border-bottom: 7px solid #9E4716;
+    border-radius: 3px;
+    padding: 12px 10px;
+}
+
+OptionsWidget QPushButton:hover,
+QDialog QPushButton:hover,
+GameWidget QPushButton:hover {
+    background-color: #FFA86B;
+}
+
+OptionsWidget QPushButton:pressed,
+QDialog QPushButton:pressed,
+GameWidget QPushButton:pressed {
+    background-color: #E07A34;
+    border-top: 6px solid #9E4716;
+    border-left: 4px solid #9E4716;
+    border-right: 4px solid #9E4716;
+    border-bottom: 4px solid #FFC285;
+    padding-top: 14px;
+    padding-bottom: 10px;
+}
+
+OptionsWidget QPushButton#keyButton {
+    min-width: 180px;
+    max-width: 180px;
+}
+
+OptionsWidget QSlider::groove:horizontal {
+    border: 3px solid #9E4716;
+    height: 12px;
+    background: #FFFDF7;
+    border-radius: 2px;
+}
+
+OptionsWidget QSlider::sub-page:horizontal {
+    background: #FF944D;
+    border: 3px solid #9E4716;
+}
+
+OptionsWidget QSlider::handle:horizontal {
+    background: #FFC285;
+    border: 3px solid #9E4716;
+    width: 16px;
+    margin: -6px 0;
+}
+
+OptionsWidget QCheckBox {
+    font-family: "Press Start 2P";
+    font-size: 12px;
+    color: #2B1406;
+    spacing: 10px;
+    background: transparent;
+}
+
+OptionsWidget QCheckBox::indicator {
+    width: 20px;
+    height: 20px;
+    border: 3px solid #9E4716;
+    background-color: #FFFDF7;
+}
+
+OptionsWidget QCheckBox::indicator:checked {
+    background-color: #FF944D;
+}
+
+QDialog QLabel#titleLabel {
+    font-size: 24px;
+}
+
+OptionsWidget QLabel, QDialog QLabel {
+    font-family: "Press Start 2P";
+    font-size: 12px;
+    color: #2B1406;
+    background-color: transparent;
+}
+
+GameWidget QLabel {
+    font-family: "Press Start 2P";
+    font-size: 16px;
+    color: #FF944D;
+    background-color: transparent;
+}

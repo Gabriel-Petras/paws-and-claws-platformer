@@ -53,3 +53,10 @@ void ElementWidget::sync() {
    this->setTransform(t);
    this->setPos(x,y);
 }
+
+void ElementWidget::setAsset(eAsset asset) {
+    QPixmap pixmap = AssetLibrary::getAsset(asset);
+    setPixmap(pixmap);
+    setOffset(-pixmap.width() / 2.0, -pixmap.height() / 2.0);
+    sync();
+}

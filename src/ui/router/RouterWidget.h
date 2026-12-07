@@ -24,6 +24,9 @@ public:
     LevelMakerWidget *levelMakerWidget;
     QMediaPlayer *bgMusic;
     QAudioOutput *audioOutput;
+
+private:
+    bool optionsOpenedFromGame = false;
 };
 
 #endif

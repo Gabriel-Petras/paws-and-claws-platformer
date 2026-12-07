@@ -1,0 +1,25 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Igrac" as Player
+
+rectangle "MainMenu i Serijalizacija" {
+  usecase "Pokreni igru" as UC_Play
+  usecase "Ucitaj podatke (load)" as UC_Load
+  usecase "Otvori izbor nivoa" as UC_Levels
+  usecase "Otvori uputstvo" as UC_HowTo
+  usecase "Otvori podesavanja" as UC_Options
+  usecase "Sacuvaj podatke (save)" as UC_Save
+  usecase "Izadji iz igre" as UC_Quit
+}
+
+Player --> UC_Play
+Player --> UC_Levels
+Player --> UC_HowTo
+Player --> UC_Options
+Player --> UC_Quit
+
+UC_Play ..> UC_Load : <<include>>
+UC_Options ..> UC_Save : <<include>>
+@enduml

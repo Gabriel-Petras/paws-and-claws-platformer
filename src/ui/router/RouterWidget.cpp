@@ -28,6 +28,8 @@ RouterWidget::RouterWidget() {
     bgMusic->play();
 
     connect(mainMenu, &MainMenu::startGame, this, [this] {
+        gameWidget->gameView->restartGame();
+        gameWidget->gameView->resumeGame();
         setCurrentWidget(gameWidget);
     });
 
@@ -36,6 +38,7 @@ RouterWidget::RouterWidget() {
     });
 
     connect(mainMenu, &MainMenu::openOptions, this, [this] {
+        optionsOpenedFromGame = false;
         setCurrentWidget(optionsWidget);
     });
 
@@ -60,7 +63,12 @@ RouterWidget::RouterWidget() {
     });
 
     connect(optionsWidget, &OptionsWidget::backClicked, this, [this]() {
-        setCurrentWidget(mainMenu);
+        if (optionsOpenedFromGame) {
+            setCurrentWidget(gameWidget);
+            gameWidget->gameView->resumeGame();
+        } else {
+            setCurrentWidget(mainMenu);
+        }
     });
 
     // Promena jačine zvuka
@@ -71,5 +79,22 @@ RouterWidget::RouterWidget() {
     // Mutiranje zvuka
     connect(optionsWidget, &OptionsWidget::muteToggled, this, [this](bool muted) {
         audioOutput->setMuted(muted);
+    });
+
+    connect(optionsWidget, &OptionsWidget::controlsChanged, this, [this](const PlayerControls &p1, const PlayerControls &p2) {
+        gameWidget->setControls(p1, p2);
+    });
+
+    connect(optionsWidget, &OptionsWidget::skinsChanged, this, [this](eAsset p1Skin, eAsset p2Skin) {
+        gameWidget->setSkins(p1Skin, p2Skin);
+    });
+
+    connect(gameWidget, &GameWidget::openOptions, this, [this] {
+        optionsOpenedFromGame = true;
+        setCurrentWidget(optionsWidget);
+    });
+
+    connect(gameWidget, &GameWidget::returnToMainMenu, this, [this]() {
+        setCurrentWidget(mainMenu);
     });
 }

@@ -79,7 +79,7 @@ GameView::GameView(QWidget* parent) : QGraphicsView(parent){
 
     timer.setTimerType(Qt::TimerType::PreciseTimer);
     connect(&timer, &QTimer::timeout, this, &GameView::tick);
-    timer.start(targetFrameTime);
+    //timer.start(targetFrameTime);
 }
 
 void GameView::keyPressEvent(QKeyEvent *e) {
@@ -122,18 +122,21 @@ void GameView::focusOutEvent(QFocusEvent *e) {
 
 void GameView::tick(){
     //input
-    game->players[0]->inputState.up = pressedKeys.contains(Qt::Key_W);
-    game->players[0]->inputState.left = pressedKeys.contains(Qt::Key_A);
-    game->players[0]->inputState.right = pressedKeys.contains(Qt::Key_D);
+    game->players[0]->inputState.up    = pressedKeys.contains(p1Controls.up);
+    game->players[0]->inputState.left  = pressedKeys.contains(p1Controls.left);
+    game->players[0]->inputState.right = pressedKeys.contains(p1Controls.right);
 
-    game->players[1]->inputState.up = pressedKeys.contains(Qt::Key_Up);
-    game->players[1]->inputState.left = pressedKeys.contains(Qt::Key_Left);
-    game->players[1]->inputState.right = pressedKeys.contains(Qt::Key_Right);
+    game->players[1]->inputState.up    = pressedKeys.contains(p2Controls.up);
+    game->players[1]->inputState.left  = pressedKeys.contains(p2Controls.left);
+    game->players[1]->inputState.right = pressedKeys.contains(p2Controls.right);
 
     // update
     accumulator += targetFrameTime;
     frames++;
     game->update();
+
+    int totalSeconds = static_cast<int>(accumulator / 1000.0);
+    emit timeUpdated(totalSeconds);
 
     FrameData data{};
     data.currentFrame = frames;

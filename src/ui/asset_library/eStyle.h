@@ -9,6 +9,7 @@ enum class eStyle {
 
     // Styles
     Mainmenu,
+    Options,
 };
 
 #endif

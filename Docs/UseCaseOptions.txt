@@ -1,0 +1,45 @@
+Use Case specifikacija (Slučajevi upotrebe)
+
+Glavni akter za sve slučajeve upotrebe su Igrači (Player1 i Player2).
+
+UC1: Podešavanje jačine pozadinske muzike
+
+• Kratak opis: Igrač menja nivo jačine pozadinske muzike u igri.
+• Preduslov: Igrač se nalazi u Options meniju.
+• Osnovni tok:
+	1. Igrač pomera slider kako bi izabrao vrednost za jačinu pozadinske muzike.
+	2. Sistem beleži novu vrednost jačine zvuka.
+	3. Sistem automatski primenjuje novu jačinu na aktivni audio plejer (ukoliko muzika nije postavljena na "mute").
+• Postuslov: Jačina pozadinske muzike je ažurirana.
+
+UC2: Isključivanje/uključivanje pozadinske muzike
+
+• Kratak opis: Igrač jednim klikom potpuno isključuje ili ponovo uključuje pozadinsku muziku.
+• Preduslov: Igrač se nalazi u Options meniju.
+• Osnovni tok:
+	1. Igrač klikne na opciju/dugme Mute.
+	2. Sistem menja stanje utišavanja (iz false u true ili obrnuto).
+	3. Ako je muzika utišana, sistem postavlja jačinu na 0 (ali pamti prethodnu vrednost slidera); ako je uključena, vraća prethodno podešenu jačinu.
+• Postuslov: Stanje zvuka (muted/unmuted) je ažurirano.
+
+UC3: Podešavanje komandi za igrače
+
+• Kratak opis: Igrač menja tastere na tastaturi za upravljanje likovima (kretanje levo, desno, skok itd.).
+• Preduslov: Igrač se nalazi u Options meniju.
+• Osnovni tok:
+	1. Igrač bira akciju koju želi da izmeni (npr. Move Left, Move Right) za određenog igrača.
+	2. Sistem prelazi u režim čekanja na unos sa tastature
+	3. Igrač pritiska željeni taster na tastaturi.
+	4. Sistem proverava da li je taster validan (nije već dodeljen drugoj komandi) i ažurira mapiranje kontrola.
+• Alternativni tok (4a): Ukoliko je taster već zauzet, sistem odbija promenu.
+• Postuslov: Nove komande su sačuvane i aktivne tokom igranja.
+
+UC4: Promena izgleda igrača
+
+• Kratak opis: Igrač bira vizuelni izgled za svog lika pre početka igre.
+• Preduslov: Igrač se nalazi u Options meniju.
+• Osnovni tok:
+	1. Igrač pregleda dostupne izglede/skinove (krecuci se klikom na < i >).
+	2. Sistem prikazuje pregled izabranog izgleda igrača na ekranu.
+	3. Sistem pamti izabrani izgled za narednu partiju.
+• Postuslov: Izabrani izgled igrača je sačuvan u podešavanjima.
