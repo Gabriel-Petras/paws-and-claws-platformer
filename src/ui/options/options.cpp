@@ -1,3 +1,6 @@
+#include <QFile>
+#include <QDebug>
+
 #include "ui/options/options.h"
 
 OptionsWidget::OptionsWidget(QWidget *parent) : QWidget(parent) {
