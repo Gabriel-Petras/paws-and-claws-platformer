@@ -31,10 +31,62 @@ public:
     }
 
     void setSkins(eAsset p1Skin, eAsset p2Skin) {
+        p1CurrentSkin = p1Skin;
+        p2CurrentSkin = p2Skin;
         if (playerWidgets.size() >= 2) {
             playerWidgets[0]->setAsset(p1Skin);
             playerWidgets[1]->setAsset(p2Skin);
         }
+    }
+
+    void pauseGame() {
+        timer.stop();
+        pressedKeys.clear();
+    }
+
+    void resumeGame() {
+        timer.start(targetFrameTime);
+        setFocus();
+    }
+
+    void restartGame() {
+        accumulator = 0.0;
+        frames = 0;
+        pressedKeys.clear();
+
+        //uklanjanje starih widgeta sa scene da ne pokazuju na obrisane objekte
+        for (auto *w : elementWidgets) {
+            scene->removeItem(w);
+            delete w;
+        }
+        elementWidgets.clear();
+
+        for (auto *w : playerWidgets) {
+            scene->removeItem(w);
+            delete w;
+        }
+        playerWidgets.clear();
+
+        game->restartLevel();
+
+        //ponovo kreiranje ElementWidget-a za nove objekte
+        for (const auto element : game->elements) {
+            auto e = new ElementWidget(element);
+            elementWidgets.append(e);
+            scene->addItem(e);
+            e->sync();
+        }
+        for (const auto player : game->players) {
+            auto e = new ElementWidget(player);
+            playerWidgets.append(e);
+            scene->addItem(e);
+            e->sync();
+        }
+
+        //ponovo primeni izabrane skinove iz Options menija
+        setSkins(p1CurrentSkin, p2CurrentSkin);
+
+        emit timeUpdated(0);
     }
 
 protected:
@@ -66,8 +118,12 @@ private:
     PlayerControls p1Controls{Qt::Key_W, Qt::Key_A, Qt::Key_D};
     PlayerControls p2Controls{Qt::Key_Up, Qt::Key_Left, Qt::Key_Right};
 
+    eAsset p1CurrentSkin = eAsset::CharactersCharacter1sprite1;
+    eAsset p2CurrentSkin = eAsset::CharactersCharacter1sprite1;
+
 signals:
     void gameOver();
+    void timeUpdated(int totalSeconds);
 };
 
 #endif
