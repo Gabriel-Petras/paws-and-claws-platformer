@@ -20,6 +20,9 @@ public:
     OptionsWidget *optionsWidget;
     QMediaPlayer *bgMusic;
     QAudioOutput *audioOutput;
+
+private:
+    bool optionsOpenedFromGame = false;
 };
 
 #endif
