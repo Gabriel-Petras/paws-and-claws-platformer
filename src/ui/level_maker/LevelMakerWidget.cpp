@@ -546,17 +546,20 @@ LevelMakerWidget::LevelMakerWidget(QWidget *parent)
     rootLayout->setContentsMargins(12, 10, 12, 10);
     rootLayout->setSpacing(8);
 
-    auto *topLayout = new QHBoxLayout;
+    auto *topLayout = new QGridLayout;
+    topLayout->setContentsMargins(0, 0, 0, 0);
+    topLayout->setColumnStretch(0, 1);
+    topLayout->setColumnStretch(1, 1);
+    topLayout->setColumnStretch(2, 1);
     auto *backButton = new QPushButton("BACK TO CUSTOM LEVELS", this);
     backButton->setObjectName("backButton");
-    topLayout->addWidget(backButton);
-    topLayout->addStretch();
+    topLayout->addWidget(backButton, 0, 0, Qt::AlignLeft);
     auto *title = new QLabel("LEVEL MAKER", this);
     title->setObjectName("makerTitle");
     title->setProperty("panelTitle", true);
+    title->setAlignment(Qt::AlignCenter);
     title->setStyleSheet("color: white; font-family: 'Press Start 2P'; font-size: 16px;");
-    topLayout->addWidget(title);
-    topLayout->addStretch();
+    topLayout->addWidget(title, 0, 1);
     rootLayout->addLayout(topLayout);
 
     auto *workspace = new QSplitter(Qt::Horizontal, this);
