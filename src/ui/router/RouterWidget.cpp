@@ -1,6 +1,9 @@
 #include "RouterWidget.h"
 
+#include "ui/dialogs/StyledDialogs.h"
+
 #include <QApplication>
+#include <QMessageBox>
 
 RouterWidget::RouterWidget() {
     gameWidget = new GameWidget();
@@ -55,12 +58,27 @@ RouterWidget::RouterWidget() {
     });
 
     connect(levelSelectWidget, &LevelSelectWidget::createLevelRequested, this, [this] {
+        levelMakerWidget->startNewLevel();
+        setCurrentWidget(levelMakerWidget);
+    });
+
+    connect(levelSelectWidget, &LevelSelectWidget::editCustomLevelRequested,
+            this, [this](const CustomLevel &level) {
+        QString errorMessage;
+        if (!levelMakerWidget->editLevel(level, &errorMessage)) {
+            StyledDialogs::showMessage(
+                this, QMessageBox::Warning, "Open Custom Level", errorMessage);
+            return;
+        }
         setCurrentWidget(levelMakerWidget);
     });
 
     connect(levelMakerWidget, &LevelMakerWidget::backToLevels, this, [this] {
         setCurrentWidget(levelSelectWidget);
     });
+
+    connect(levelMakerWidget, &LevelMakerWidget::customLevelsChanged,
+            levelSelectWidget, &LevelSelectWidget::refreshCustomLevels);
 
     connect(optionsWidget, &OptionsWidget::backClicked, this, [this]() {
         if (optionsOpenedFromGame) {

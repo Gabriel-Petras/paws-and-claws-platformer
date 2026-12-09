@@ -47,6 +47,7 @@ set(PROJECT_SOURCES
         src/ui/level_select/LevelSelectWidget.cpp
         src/ui/level_maker/LevelMakerWidget.h
         src/ui/level_maker/LevelMakerWidget.cpp
+        src/ui/dialogs/StyledDialogs.h
 		src/core/serialization/serialization.cpp
 		src/core/serialization/serialization.h
 
@@ -55,6 +56,8 @@ set(PROJECT_SOURCES
 		src/core/game/Game.cpp
 		src/core/level/Level.h
 		src/core/level/Level.cpp
+		src/core/level/CustomLevelStorage.h
+		src/core/level/CustomLevelStorage.cpp
 		src/core/element/player/player_input_state/InputState.cpp
 		src/core/element/player/player_input_state/InputState.h
 		src/core/game/game_world/GameWorldContactListener.cpp

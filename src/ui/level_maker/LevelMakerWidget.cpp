@@ -1,21 +1,27 @@
 #include "LevelMakerWidget.h"
 
+#include "core/level/CustomLevelStorage.h"
+#include "ui/dialogs/StyledDialogs.h"
+
 #include <QButtonGroup>
 #include <QFrame>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QListWidget>
+#include <QMessageBox>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QScrollBar>
+#include <QSignalBlocker>
 #include <QSlider>
 #include <QSplitter>
 #include <QVector>
 #include <QVBoxLayout>
 #include <QWheelEvent>
+#include <QUuid>
 #include <QtMath>
 #include <functional>
 #include <optional>
@@ -95,11 +101,7 @@ public:
     explicit TileCanvas(QWidget *parent = nullptr)
         : QWidget(parent)
     {
-        for (int i = 0; i < 7; ++i) {
-            layers.append({QString("Layer %1").arg(i + 1),
-                           true,
-                           QVector<int>(columns * rows, 0)});
-        }
+        resetLayers();
         tileImages = {
             QPixmap(),
             QPixmap(":/Tiles/grass-top-center.png"),
@@ -208,6 +210,61 @@ public:
 
     bool layerVisible(int index) const {
         return index >= 0 && index < layers.size() && layers[index].visible;
+    }
+
+    void resetLayers() {
+        layers.clear();
+        for (int i = 0; i < 7; ++i) {
+            layers.append({QString("Layer %1").arg(i + 1),
+                           true,
+                           QVector<int>(columns * rows, 0)});
+        }
+        activeLayer = 0;
+        update();
+    }
+
+    bool setCustomLevelLayers(const QVector<CustomLevelLayer> &customLayers,
+                              QString *errorMessage) {
+        if (customLayers.isEmpty()) {
+            if (errorMessage) {
+                *errorMessage = "The custom level has no layers.";
+            }
+            return false;
+        }
+
+        QVector<MakerLayer> loadedLayers;
+        loadedLayers.reserve(customLayers.size());
+        for (const CustomLevelLayer &layer : customLayers) {
+            if (layer.name.isEmpty() || layer.tiles.size() != columns * rows) {
+                if (errorMessage) {
+                    *errorMessage = "The custom level contains an invalid layer.";
+                }
+                return false;
+            }
+            for (int tile : layer.tiles) {
+                if (tile < 0 || tile >= tileImages.size()) {
+                    if (errorMessage) {
+                        *errorMessage = "The custom level contains an invalid tile.";
+                    }
+                    return false;
+                }
+            }
+            loadedLayers.append({layer.name, layer.visible, layer.tiles});
+        }
+
+        layers = loadedLayers;
+        activeLayer = 0;
+        update();
+        return true;
+    }
+
+    QVector<CustomLevelLayer> customLevelLayers() const {
+        QVector<CustomLevelLayer> customLayers;
+        customLayers.reserve(layers.size());
+        for (const MakerLayer &layer : layers) {
+            customLayers.append({layer.name, layer.visible, layer.tiles});
+        }
+        return customLayers;
     }
 
 protected:
@@ -403,6 +460,18 @@ private:
         }
     }
 };
+
+void refreshLayerList(TileCanvas *canvas, QListWidget *layerList)
+{
+    const QSignalBlocker signalBlocker(layerList);
+    layerList->clear();
+    for (int i = 0; i < canvas->layerCount(); ++i) {
+        auto *item = new QListWidgetItem(canvas->layerName(i));
+        item->setCheckState(canvas->layerVisible(i) ? Qt::Checked : Qt::Unchecked);
+        layerList->addItem(item);
+    }
+    layerList->setCurrentRow(canvas->activeLayerIndex());
+}
 }
 
 LevelMakerWidget::LevelMakerWidget(QWidget *parent)
@@ -444,6 +513,31 @@ LevelMakerWidget::LevelMakerWidget(QWidget *parent)
             padding: 10px 14px;
             font-family: "Press Start 2P";
             font-size: 8px;
+        }
+        QPushButton#saveButton {
+            color: #FFFDF7;
+            background-color: #55A85A;
+            border: 3px solid #347A38;
+            border-bottom-width: 6px;
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-family: "Press Start 2P";
+            font-size: 8px;
+        }
+        QPushButton#deleteLevelButton {
+            color: #FFFDF7;
+            background-color: #D96B42;
+            border: 3px solid #8E3E25;
+            border-bottom-width: 6px;
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-family: "Press Start 2P";
+            font-size: 8px;
+        }
+        QPushButton#deleteLevelButton:disabled {
+            color: #806F56;
+            background-color: #D8CCAA;
+            border-color: #A99A79;
         }
         QPushButton#backButton:hover {
             background-color: #E68153;
@@ -560,6 +654,16 @@ LevelMakerWidget::LevelMakerWidget(QWidget *parent)
     title->setAlignment(Qt::AlignCenter);
     title->setStyleSheet("color: white; font-family: 'Press Start 2P'; font-size: 16px;");
     topLayout->addWidget(title, 0, 1);
+    auto *actionLayout = new QHBoxLayout;
+    auto *deleteButton = new QPushButton("DELETE LEVEL", this);
+    deleteButton->setObjectName("deleteLevelButton");
+    deleteButton->setEnabled(false);
+    deleteLevelButton = deleteButton;
+    auto *saveButton = new QPushButton("SAVE LEVEL", this);
+    saveButton->setObjectName("saveButton");
+    actionLayout->addWidget(deleteButton);
+    actionLayout->addWidget(saveButton);
+    topLayout->addLayout(actionLayout, 0, 2, Qt::AlignRight);
     rootLayout->addLayout(topLayout);
 
     auto *workspace = new QSplitter(Qt::Horizontal, this);
@@ -656,6 +760,8 @@ LevelMakerWidget::LevelMakerWidget(QWidget *parent)
     leftLayout->addWidget(clearActiveButton);
 
     auto *canvas = new TileCanvas(this);
+    canvas->setObjectName("levelCanvas");
+    canvasWidget = canvas;
     connect(brushSizeSlider, &QSlider::valueChanged, canvas, [canvas, sizeTitle](int size) {
         canvas->setBrushSize(size);
         sizeTitle->setText(QString("SIZE  %1").arg(size));
@@ -709,13 +815,9 @@ LevelMakerWidget::LevelMakerWidget(QWidget *parent)
     rightLayout->addWidget(layersTitle);
 
     auto *layerList = new QListWidget(rightPanel);
+    layerListWidget = layerList;
     rightLayout->addWidget(layerList, 1);
-    for (int i = 0; i < canvas->layerCount(); ++i) {
-        auto *item = new QListWidgetItem(canvas->layerName(i));
-        item->setCheckState(canvas->layerVisible(i) ? Qt::Checked : Qt::Unchecked);
-        layerList->addItem(item);
-    }
-    layerList->setCurrentRow(canvas->activeLayerIndex());
+    refreshLayerList(canvas, layerList);
 
     auto *layerButtons = new QGridLayout;
     auto *addLayer = new QPushButton("ADD", rightPanel);
@@ -743,29 +845,68 @@ LevelMakerWidget::LevelMakerWidget(QWidget *parent)
     workspace->setStretchFactor(2, 20);
     rootLayout->addWidget(workspace, 1);
 
-    auto refreshLayers = [canvas, layerList]() {
-        for (int i = 0; i < canvas->layerCount(); ++i) {
-            if (i < layerList->count()) {
-                QListWidgetItem *item = layerList->item(i);
-                item->setText(canvas->layerName(i));
-                item->setCheckState(canvas->layerVisible(i) ? Qt::Checked : Qt::Unchecked);
-            } else {
-                auto *item = new QListWidgetItem(canvas->layerName(i));
-                item->setCheckState(Qt::Checked);
-                layerList->addItem(item);
-            }
-        }
-        while (layerList->count() > canvas->layerCount()) {
-            delete layerList->takeItem(layerList->count() - 1);
-        }
-        layerList->setCurrentRow(canvas->activeLayerIndex());
-    };
-
     connect(brushGroup, &QButtonGroup::idClicked, canvas, [canvas](int id) {
         canvas->setBrush(static_cast<MakerBrush>(id));
     });
     connect(tileGroup, &QButtonGroup::idClicked, canvas, &TileCanvas::setTile);
     connect(backButton, &QPushButton::clicked, this, &LevelMakerWidget::backToLevels);
+    connect(saveButton, &QPushButton::clicked, this, [this, canvas]() {
+        bool accepted = false;
+        const QString name = StyledDialogs::askLevelName(
+            this, currentLevelName, accepted).trimmed();
+        if (!accepted) {
+            return;
+        }
+        if (name.isEmpty()) {
+            StyledDialogs::showMessage(
+                this, QMessageBox::Warning, "Save Custom Level",
+                "Enter a name for the level.");
+            return;
+        }
+
+        CustomLevel level;
+        level.id = currentLevelId.isEmpty()
+            ? QUuid::createUuid().toString(QUuid::WithoutBraces)
+            : currentLevelId;
+        level.name = name;
+        level.layers = canvas->customLevelLayers();
+
+        QString errorMessage;
+        if (!CustomLevelStorage::save(level, &errorMessage)) {
+            StyledDialogs::showMessage(
+                this, QMessageBox::Warning, "Save Custom Level", errorMessage);
+            return;
+        }
+        currentLevelId = level.id;
+        currentLevelName = name;
+        deleteLevelButton->setEnabled(true);
+        emit customLevelsChanged();
+        StyledDialogs::showMessage(
+            this, QMessageBox::Information, "Save Custom Level",
+            QString("Level saved locally:\n%1").arg(CustomLevelStorage::filePath()));
+    });
+    connect(deleteButton, &QPushButton::clicked, this, [this]() {
+        if (currentLevelId.isEmpty()) {
+            return;
+        }
+
+        const QMessageBox::StandardButton answer =
+            StyledDialogs::confirmDelete(this, currentLevelName);
+        if (answer != QMessageBox::Yes) {
+            return;
+        }
+
+        QString errorMessage;
+        if (!CustomLevelStorage::remove(currentLevelId, &errorMessage)) {
+            StyledDialogs::showMessage(
+                this, QMessageBox::Warning, "Delete Custom Level", errorMessage);
+            return;
+        }
+
+        startNewLevel();
+        emit customLevelsChanged();
+        emit backToLevels();
+    });
     connect(clearActiveButton, &QPushButton::clicked, canvas, &TileCanvas::clearActiveLayer);
 
     connect(layerList, &QListWidget::currentRowChanged, canvas, &TileCanvas::setActiveLayer);
@@ -773,21 +914,21 @@ LevelMakerWidget::LevelMakerWidget(QWidget *parent)
         const int index = item->listWidget()->row(item);
         canvas->setLayerVisible(index, item->checkState() == Qt::Checked);
     });
-    connect(addLayer, &QPushButton::clicked, canvas, [canvas, refreshLayers]() {
+    connect(addLayer, &QPushButton::clicked, canvas, [canvas, layerList]() {
         canvas->addLayer();
-        refreshLayers();
+        refreshLayerList(canvas, layerList);
     });
-    connect(removeLayer, &QPushButton::clicked, canvas, [canvas, refreshLayers]() {
+    connect(removeLayer, &QPushButton::clicked, canvas, [canvas, layerList]() {
         canvas->removeActiveLayer();
-        refreshLayers();
+        refreshLayerList(canvas, layerList);
     });
-    connect(moveUp, &QPushButton::clicked, canvas, [canvas, refreshLayers]() {
+    connect(moveUp, &QPushButton::clicked, canvas, [canvas, layerList]() {
         canvas->moveActiveLayer(-1);
-        refreshLayers();
+        refreshLayerList(canvas, layerList);
     });
-    connect(moveDown, &QPushButton::clicked, canvas, [canvas, refreshLayers]() {
+    connect(moveDown, &QPushButton::clicked, canvas, [canvas, layerList]() {
         canvas->moveActiveLayer(1);
-        refreshLayers();
+        refreshLayerList(canvas, layerList);
     });
 
     connect(zoomIn, &QPushButton::clicked, canvas, [canvas, zoomLabel]() {
@@ -813,4 +954,42 @@ LevelMakerWidget::LevelMakerWidget(QWidget *parent)
         scrollArea->verticalScrollBar()->setValue(
             scrollArea->verticalScrollBar()->value() - delta.y());
     });
+}
+
+void LevelMakerWidget::startNewLevel()
+{
+    if (!canvasWidget || !layerListWidget) {
+        return;
+    }
+
+    auto *canvas = static_cast<TileCanvas *>(canvasWidget);
+    canvas->resetLayers();
+    currentLevelId.clear();
+    currentLevelName.clear();
+    findChild<QLabel *>("makerTitle")->setText("LEVEL MAKER");
+    refreshLayerList(canvas, layerListWidget);
+    deleteLevelButton->setEnabled(false);
+}
+
+bool LevelMakerWidget::editLevel(const CustomLevel &level, QString *errorMessage)
+{
+    if (!canvasWidget || !layerListWidget || level.id.isEmpty() || level.name.isEmpty()) {
+        if (errorMessage) {
+            *errorMessage = "The selected custom level is invalid.";
+        }
+        return false;
+    }
+
+    auto *canvas = static_cast<TileCanvas *>(canvasWidget);
+    if (!canvas->setCustomLevelLayers(level.layers, errorMessage)) {
+        return false;
+    }
+
+    currentLevelId = level.id;
+    currentLevelName = level.name;
+    findChild<QLabel *>("makerTitle")->setText("EDIT CUSTOM LEVEL");
+    findChild<QLabel *>("makerTitle")->setToolTip(level.name);
+    refreshLayerList(canvas, layerListWidget);
+    deleteLevelButton->setEnabled(true);
+    return true;
 }

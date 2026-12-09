@@ -1,8 +1,12 @@
 #include "LevelSelectWidget.h"
 
+#include "core/level/CustomLevelStorage.h"
+#include "ui/dialogs/StyledDialogs.h"
+
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QStackedWidget>
 #include <QVBoxLayout>
@@ -82,7 +86,7 @@ protected:
         painter.setFont(QFont("Press Start 2P", 8));
         painter.drawText(QRect(8, gridTop + gridHeight + 10, width() - 16, 24),
                          Qt::AlignCenter,
-                         "NEW LEVEL");
+                         "ADD LEVEL");
     }
 };
 
@@ -185,6 +189,24 @@ LevelSelectWidget::LevelSelectWidget(QWidget *parent)
             font-family: "Press Start 2P";
             font-size: 32px;
         }
+        QPushButton[customLevelTile="true"] {
+            min-width: 112px;
+            max-width: 112px;
+            min-height: 112px;
+            max-height: 112px;
+            color: #4A250C;
+            background-color: #FFF4B8;
+            border: 4px solid #D9A441;
+            border-bottom-width: 8px;
+            border-radius: 8px;
+            padding: 4px;
+            font-family: "Press Start 2P";
+            font-size: 8px;
+        }
+        QPushButton[customLevelTile="true"]:hover {
+            background-color: #FFE58A;
+            border-color: #E4B44F;
+        }
         QPushButton[levelTile="true"] {
             min-width: 112px;
             max-width: 112px;
@@ -266,6 +288,9 @@ LevelSelectWidget::LevelSelectWidget(QWidget *parent)
         auto *grid = new QGridLayout(page);
         grid->setSpacing(18);
         grid->setAlignment(Qt::AlignCenter);
+        if (isCustomMap) {
+            customLevelsGrid = grid;
+        }
 
         for (int level = 1; level <= levelCount; ++level) {
             auto *button = new QPushButton(QString::number(level), page);
@@ -279,13 +304,6 @@ LevelSelectWidget::LevelSelectWidget(QWidget *parent)
             grid->addWidget(button, (level - 1) / 3, (level - 1) % 3);
         }
 
-        if (isCustomMap) {
-            auto *newLevelButton = new NewLevelButton(page);
-            connect(newLevelButton, &QPushButton::clicked,
-                    this, &LevelSelectWidget::createLevelRequested);
-            grid->addWidget(newLevelButton, 1, 0);
-        }
-
         levelPages->addWidget(page);
     };
 
@@ -293,16 +311,18 @@ LevelSelectWidget::LevelSelectWidget(QWidget *parent)
         emit levelSelected(level, isCustomMap);
     });
     levelPages->addWidget(normalTree);
-    createLevelPage(3, true);
+    createLevelPage(0, true);
+    refreshCustomLevels();
 
     connect(normalButton, &QPushButton::clicked, this, [levelPages, normalButton, customButton] {
         normalButton->setChecked(true);
         customButton->setChecked(false);
         levelPages->setCurrentIndex(0);
     });
-    connect(customButton, &QPushButton::clicked, this, [levelPages, normalButton, customButton] {
+    connect(customButton, &QPushButton::clicked, this, [this, levelPages, normalButton, customButton] {
         customButton->setChecked(true);
         normalButton->setChecked(false);
+        refreshCustomLevels();
         levelPages->setCurrentIndex(1);
     });
 
@@ -312,4 +332,53 @@ LevelSelectWidget::LevelSelectWidget(QWidget *parent)
     backButton->setObjectName("backButton");
     connect(backButton, &QPushButton::clicked, this, &LevelSelectWidget::backToMenu);
     mainLayout->addWidget(backButton, 0, Qt::AlignLeft);
+}
+
+void LevelSelectWidget::refreshCustomLevels()
+{
+    if (!customLevelsGrid) {
+        return;
+    }
+
+    while (QLayoutItem *item = customLevelsGrid->takeAt(0)) {
+        delete item->widget();
+        delete item;
+    }
+
+    QVector<CustomLevel> levels;
+    QString errorMessage;
+    if (!CustomLevelStorage::loadAll(levels, &errorMessage)) {
+        StyledDialogs::showMessage(
+            this, QMessageBox::Warning, "Custom Levels", errorMessage);
+    }
+
+    for (int i = 0; i < levels.size(); ++i) {
+        auto *levelButton = new QPushButton(this);
+        levelButton->setProperty("customLevelTile", true);
+        levelButton->setFixedSize(112, 112);
+        levelButton->setToolTip(levels[i].name);
+        levelButton->setAccessibleName(QString("Edit custom level: %1").arg(levels[i].name));
+
+        const QString truncatedName = levels[i].name.left(30);
+        QString displayName;
+        for (int character = 0; character < truncatedName.size(); character += 10) {
+            if (!displayName.isEmpty()) {
+                displayName += '\n';
+            }
+            displayName += truncatedName.mid(character, 10);
+        }
+        if (levels[i].name.size() > truncatedName.size()) {
+            displayName += "\n...";
+        }
+        levelButton->setText(displayName);
+        connect(levelButton, &QPushButton::clicked, this, [this, level = levels[i]] {
+            emit editCustomLevelRequested(level);
+        });
+        customLevelsGrid->addWidget(levelButton, i / 3, i % 3);
+    }
+
+    auto *newLevelButton = new NewLevelButton(this);
+    connect(newLevelButton, &QPushButton::clicked,
+            this, &LevelSelectWidget::createLevelRequested);
+    customLevelsGrid->addWidget(newLevelButton, levels.size() / 3, levels.size() % 3);
 }
