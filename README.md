@@ -7,7 +7,7 @@
 [Korisničko uputstvo](Docs/Markdown/0.Docs.md)
 
 ## Članovi:
-a
+
 - [Gabriel Petraš 119/2023](https://gitlab.com/Gabriel-Petras)
 - [Teodora Popović 210/2020](https://gitlab.com/teosdoros)
 - [Maja Vukolić 103/2016](https://gitlab.com/maja97)
